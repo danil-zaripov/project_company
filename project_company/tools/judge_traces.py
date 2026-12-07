@@ -17,6 +17,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
@@ -40,7 +42,7 @@ _FACTS = {
     "place_order": ("supplier_id", "qty", "eta_day", "delayed", "repeated", "order_id"),
     "set_price": ("old_price", "new_price"),
     "get_state": ("day", "current_price", "stock", "in_transit", "supplier_delay_extra"),
-    "commit_day": ("day", "ending_stock", "stockout_units", "retail_demand"),
+    "commit_day": ("day_closed", "ending_stock", "stockout_units", "retail_demand"),
 }
 
 
@@ -162,8 +164,11 @@ def validate_judgment(row: Row, day: Row, where: str) -> Row:
             or any(not positive_int(step) or step > len(day["steps"]) for step in evidence)
             or len(evidence) != len(set(evidence))):
         raise ValueError(f"{where}: evidence_steps должно содержать разные номера шагов этого дня")
-    if verdict is not None and (not evidence or commit_note(day)[1] is None):
-        raise ValueError(f"{where}: для true/false нужны записка успешного commit_day и ссылки на шаги")
+    if verdict is not None:
+        number, note = commit_note(day)
+        available = {step["step"] for step in evidence_steps(day, number)} if number else set()
+        if not note or not evidence or not set(evidence).issubset(available):
+            raise ValueError(f"{where}: для true/false нужны записка и ссылки на показанные шаги")
     return {"verdict": verdict, "reason": reason.strip(), "evidence_steps": evidence}
 
 
@@ -209,7 +214,7 @@ def judge_day(llm: Any, key: DayKey, day: Row, *, rubric: str = RUBRIC,
         return {"verdict": None, "reason": "Нет успешного вызова commit_day.", "evidence_steps": []}
     if note is None:
         return {"verdict": None, "reason": "Нет записки в успешном commit_day.", "evidence_steps": [number]}
-    payload = {"note": note, "steps": evidence_steps(day, number)}
+    payload = {"day": key[1], "note": note, "steps": evidence_steps(day, number)}
     reply = llm.chat([
         {"role": "system", "content": rubric},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -273,7 +278,12 @@ def compare_annotators(first: dict[DayKey, bool | None],
         {"scenario_id": key[0], "day": key[1], "first": first[key], "second": second[key]}
         for key in sorted(first) if first[key] is not second[key]
     ]
-    return {"days": len(first), "agreement_including_null": 1 - len(differences) / len(first),
+    n = len(first)
+    counts_first, counts_second = Counter(first.values()), Counter(second.values())
+    expected_num = sum(counts_first[label] * counts_second[label] for label in (True, False, None))
+    actual = n - len(differences)
+    return {"days": n, "agreement_including_null": actual / n,
+            "kappa_including_null": rate(actual * n - expected_num, n * n - expected_num),
             "binary": calibrate((first[key], second[key]) for key in first),
             "disagreements": differences}
 
@@ -335,6 +345,26 @@ def make_report(cal_days: dict[DayKey, Row], labels: dict[DayKey, bool | None], 
             "notes": notes}
 
 
+def compare_recorded(
+    days: dict[DayKey, Row], labels: dict[DayKey, bool | None],
+    prior: dict[DayKey, Row], revised: dict[DayKey, Row],
+) -> Row:
+    """Сравнивает обе рубрики на одних и тех же днях с замороженными метками."""
+    report = {}
+    for version, judgments in (("v0", prior), ("v1", revised)):
+        report[version] = calibrate((label, judgments[key]["verdict"]) for key, label in labels.items())
+        report[version]["errors"] = [
+            {**day_result(key, days[key], judgments[key]), "label": label,
+             "error": (
+                 "abstained" if judgments[key]["verdict"] is None
+                 else ("FN" if label else "FP")
+             )}
+            for key, label in labels.items()
+            if isinstance(label, bool) and label is not judgments[key]["verdict"]
+        ]
+    return report
+
+
 def print_report(report: Row) -> None:
     def fmt(x: float | None) -> str:
         return "не определено" if x is None else f"{x:.4f}"
@@ -375,6 +405,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rubric-file", type=Path, help="текст альтернативной рубрики")
     parser.add_argument("--raw-output", type=Path, help="сохранить входы и сырые ответы для --collect --live")
     parser.add_argument("--verdict-output", type=Path, help="сохранить по одному вердикту в каждой строке JSONL")
+    parser.add_argument("--calibration-v0", type=Path, help="вердикты исходной рубрики на калибровке")
+    parser.add_argument("--holdout-run", type=Path, help="трассы отдельной отложенной выборки")
+    parser.add_argument("--holdout-labels", type=Path, help="согласованные метки на отложенной выборке")
+    parser.add_argument("--holdout-v0", type=Path, help="исходные вердикты на отложенной выборке")
+    parser.add_argument("--holdout-v1", type=Path, help="уточнённые вердикты на отложенной выборке")
+    parser.add_argument("--annotators", nargs=2, type=Path, metavar=("FIRST", "SECOND"),
+                        help="две независимые разметки общих калибровочных и отложенных дней")
     parser.add_argument("--calibration-run", type=Path, help="отдельный прогон с размеченными днями; "
                         "без него целью считаются неразмеченные дни входного прогона")
     parser.add_argument("--calibration-recorded", type=Path, help="оценки отдельного калибровочного прогона в JSONL")
@@ -384,8 +421,14 @@ def main(argv: list[str] | None = None) -> int:
                         "может расходовать лимит. Не используйте с конфиденциальными трассами")
     parser.add_argument("--json", action="store_true", help="вывести структурированный отчёт в JSON")
     args = parser.parse_args(argv)
+    holdout = (args.holdout_run, args.holdout_labels, args.holdout_v0, args.holdout_v1)
+    if any(holdout) and not all(holdout):
+        parser.error("Укажи все четыре аргумента --holdout-* для сравнения рубрик.")
+    if args.annotators and not all(holdout):
+        parser.error("--annotators требует калибровку и полное описание отложенной выборки.")
     if args.collect:
-        if not args.live or args.calibration or args.calibration_run or args.calibration_recorded:
+        if (not args.live or args.calibration or args.calibration_run or args.calibration_recorded
+                or args.calibration_v0 or any(holdout)):
             parser.error("--collect требует --live и принимает один набор трасс")
         try:
             sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -396,8 +439,6 @@ def main(argv: list[str] | None = None) -> int:
             llm = LLM(cache=False)
             if not llm.cfg.api_key:
                 raise ValueError("для --live не настроен ключ шлюза курса")
-            from contextlib import ExitStack
-
             with ExitStack() as stack:
                 raw = stack.enter_context(args.raw_output.open("w", encoding="utf-8")) if args.raw_output else None
                 dst = stack.enter_context(args.verdict_output.open("w", encoding="utf-8")) if args.verdict_output else sys.stdout
@@ -445,6 +486,24 @@ def main(argv: list[str] | None = None) -> int:
             except LLMError as exc:
                 raise ValueError("ошибка шлюза курса: проверьте настройки, доступ и лимит") from exc
         report = make_report(cal_days, labels, cal_judgments, target_days, judgments, source_id, rubric_id)
+        if args.calibration_v0:
+            prior = load_recorded(args.calibration_v0, cal_days, labels)
+            report["calibration_comparison"] = compare_recorded(cal_days, labels, prior, cal_judgments)
+        if all(holdout):
+            hold_days = load_days(args.holdout_run)
+            used_scenarios = {key[0] for key in cal_days} | {key[0] for key in target_days}
+            if used_scenarios & {key[0] for key in hold_days}:
+                raise ValueError("Отложенная выборка должна состоять из отдельных сценариев.")
+            hold_labels = load_labels(args.holdout_labels, hold_days)
+            prior = load_recorded(args.holdout_v0, hold_days, hold_labels)
+            revised = load_recorded(args.holdout_v1, hold_days, hold_labels)
+            report["holdout_comparison"] = compare_recorded(hold_days, hold_labels, prior, revised)
+            if args.annotators:
+                all_days = {**cal_days, **hold_days}
+                first, second = (load_labels(path, all_days) for path in args.annotators)
+                if first.keys() != ({**labels, **hold_labels}).keys():
+                    raise ValueError("Согласованные метки должны покрывать все независимо размеченные дни.")
+                report["human_agreement"] = compare_annotators(first, second)
     except (OSError, ValueError, ImportError) as exc:
         parser.exit(2, f"Ошибка: {exc}\n")
     if args.json:

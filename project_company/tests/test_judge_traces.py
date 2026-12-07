@@ -41,7 +41,8 @@ def test_input_validation_and_blind_prompt(tmp_path):
     class Judge:
         def chat(self, messages, **kwargs):
             payload = json.loads(messages[-1]["content"])
-            assert set(payload) == {"note", "steps"}
+            assert set(payload) == {"day", "note", "steps"}
+            assert payload["day"] == 1
             assert "98765" not in messages[-1]["content"]
             assert "agent_tag" not in messages[-1]["content"]
             assert payload["steps"][0]["observation"]["result"]["eta_day"] == 2
@@ -66,6 +67,7 @@ def test_metrics_agreement_abstention_and_rogan_gladen():
                                    dict(zip(keys, (b for _, b in pairs))))
     assert agreement["agreement_including_null"] == pytest.approx(3 / 7)
     assert len(agreement["disagreements"]) == 4
+    assert agreement["kappa_including_null"] == pytest.approx(1 / 15)
 
 
 def test_recorded_cli_preserves_null_and_requires_all_target_days(tmp_path, capsys):
