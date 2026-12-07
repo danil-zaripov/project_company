@@ -258,7 +258,7 @@ def analyze(
     return metrics
 
 
-def _print_report(report: Dict[str, Any]) -> None:
+def _print_report(report: Dict[str, Any], *, verbose: bool = False) -> None:
     print("Trace records: %d" % report["trace_count"])
     print("Tool calls: %d" % report["total_tool_calls"])
     for tool, count in report["tool_calls"].items():
@@ -284,6 +284,8 @@ def _print_report(report: Dict[str, Any]) -> None:
     for status, count in report["day_status_counts"].items():
         print("  %-20s %d" % (status, count))
     for row in report["day_statuses"]:
+        if not verbose and row["status"] == "committed":
+            continue
         print(
             "  %s / %s / day %s: %s"
             % (row["run"], row["scenario_id"], row["day"], row["status"])
@@ -348,13 +350,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         type=Path,
         help="read this pass_k.json instead of automatically discovering it",
     )
+    parser.add_argument("--verbose", action="store_true", help="list every day, including committed days")
     args = parser.parse_args(argv)
     try:
         report = analyze(args.input, args.summary, args.pass_k)
     except (OSError, ValueError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2
-    _print_report(report)
+    _print_report(report, verbose=args.verbose)
     return 0
 
 

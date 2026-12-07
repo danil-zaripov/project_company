@@ -120,6 +120,13 @@ def test_analyzer_reports_trace_metrics_and_pass_k(tmp_path, capsys):
     assert "Repeated reads: 1/3 (33.3%)" in output
     assert "corrections after retry 1 (50.0%)" in output
     assert "pass^3 1/2 (50.0%)" in output
+    assert "/ day 2: no_commit" in output
+    assert "/ day 1: committed" not in output
+
+    assert main([str(tmp_path), "--verbose"]) == 0
+    verbose_output = capsys.readouterr().out
+    assert "/ day 1: committed" in verbose_output
+    assert "/ day 2: no_commit" in verbose_output
 
     assert main([str(run_dir / "traces.jsonl")]) == 0
     assert "profit per 1,000 weighted tokens: 50.00" in capsys.readouterr().out
