@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
@@ -228,6 +229,52 @@ def _order_key(ctx: ToolContext, args: PlaceOrderArgs) -> str:
     return order_idempotency_key(ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty)
 
 
+def effective_lead_time(sim: CompanySim, supplier_id: str) -> int:
+    """Срок доставки нового заказа с учётом действующей сегодня задержки."""
+    lead_time = sim.suppliers[supplier_id].lead_time
+    delay = sim._supplier_delays.get(supplier_id)
+    if delay is not None:
+        until_day, extra_days = delay
+        if sim.day <= until_day:
+            lead_time += extra_days
+    return lead_time
+
+
+def estimate_retail_demand(sim: CompanySim, day: int) -> int:
+    """Оценка спроса при текущей цене на основе уже объявленных событий."""
+    shift = sum(
+        delta
+        for start, end, delta in sim._active_demand_shifts
+        if start <= day <= end
+    )
+    price_ratio = sim.current_price / sim.profile.base_price
+    price_multiplier = math.pow(max(0.4, price_ratio), -sim.profile.price_elasticity)
+    demand = sim.profile.base_demand * max(0.35, 1.0 + shift) * price_multiplier
+    return max(1, int(round(demand)))
+
+
+def project_retail_stock(sim: CompanySim) -> Tuple[Dict[int, int], List[Dict[str, int]]]:
+    """Календарь поставок и прогноз розничного остатка без новых заказов."""
+    arrivals: Dict[int, int] = {}
+    for shipment in sim.in_transit:
+        arrivals[shipment.eta_day] = arrivals.get(shipment.eta_day, 0) + shipment.qty
+
+    stock = sim.stock
+    forecast = []
+    for day in range(sim.day, sim.scenario.days + 1):
+        stock += arrivals.get(day, 0)
+        demand = estimate_retail_demand(sim, day)
+        stockout = max(0, demand - stock)
+        stock = max(0, stock - demand)
+        forecast.append({
+            "day": day,
+            "estimated_demand": demand,
+            "estimated_stockout": stockout,
+            "estimated_ending_stock": stock,
+        })
+    return arrivals, forecast
+
+
 def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool, str]:
     """Правило согласования опасных действий в коде реестра (не зависит от промпта)."""
     profile = ctx.sim.profile
@@ -298,13 +345,13 @@ def build_registry(variant: int = 1) -> Registry:
         sim = ctx.sim
         key = _order_key(ctx, args)
         if sim.profile.variant == 2 and key not in sim.idempotency_orders:
-            eta = sim.day + sim.effective_lead_time(args.supplier_id)
+            eta = sim.day + effective_lead_time(sim, args.supplier_id)
             if eta > sim.scenario.days:
                 raise _RetryableToolError(
                     f"невозможно разместить заказ у {args.supplier_id} на день {sim.day}: "
                     f"превышен срок поставки (ожидается {eta}, всего дней {sim.scenario.days})"
                 )
-            _, forecast = sim.project_retail_stock()
+            _, forecast = project_retail_stock(sim)
             if not any(row["day"] >= eta and row["estimated_stockout"] > 0 for row in forecast):
                 raise SimError("заказ бессмыслен, текущие поставки покрывают спрос")
         return sim.place_order(args.supplier_id, args.qty, idempotency_key=key)

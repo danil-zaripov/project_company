@@ -5,10 +5,15 @@ from __future__ import annotations
 
 import pytest
 
-from company.agent import run_day_agent, run_episode
+from company.agent import _supply_context, run_day_agent, run_episode
 from company.scenarios import generate_company_profile, generate_scenarios
 from company.sim import CompanySim, Shipment
-from company.tools import ToolContext, build_registry, default_order_policy
+from company.tools import (
+    ToolContext,
+    build_registry,
+    default_order_policy,
+    estimate_retail_demand,
+)
 from tests.fakes import FakeLLM
 
 
@@ -64,12 +69,12 @@ def test_demand_is_covered(existing_eta):
     profile = generate_company_profile(2, "team_example")
     sc = generate_scenarios(2, "team_example", split="dev", count=1, days=10)[0]
     sim = CompanySim(profile, sc)
-    sim.batches[0].qty = sim.estimate_retail_demand(1)
+    sim.batches[0].qty = estimate_retail_demand(sim, 1)
     sim.in_transit.append(
         Shipment(
             order_id="existing",
             supplier_id="S1",
-            qty=sum(sim.estimate_retail_demand(day) for day in range(2, sc.days + 1)),
+            qty=sum(estimate_retail_demand(sim, day) for day in range(2, sc.days + 1)),
             unit_cost=sim.suppliers["S1"].unit_cost,
             ordered_day=1,
             eta_day=existing_eta,
@@ -86,6 +91,9 @@ def test_demand_is_covered(existing_eta):
     )
 
     if existing_eta == 2:
+        plan = _supply_context(sim)
+        assert plan["purchase_needed_today"] is False
+        assert set(plan["suggested_order_qty_by_supplier"].values()) == {0}
         assert obs["error"] == "заказ бессмыслен, текущие поставки покрывают спрос"
         assert obs["retry"] is False
         assert len(sim.in_transit) == 1
@@ -93,6 +101,30 @@ def test_demand_is_covered(existing_eta):
     else:
         assert obs["result"]["eta_day"] == 2
         assert len(sim.in_transit) == 2
+
+
+@pytest.mark.parametrize("affordable_units", [0, 3])
+def test_supply_context_limits_purchase_by_cash_and_eta(affordable_units):
+    profile = generate_company_profile(2, "team_example")
+    sc = generate_scenarios(2, "team_example", split="dev", count=1, days=10)[0]
+    sim = CompanySim(profile, sc)
+    sim.day = 6
+    sim.batches[0].qty = 0
+    sim._supplier_delays["S1"] = 6, 3
+    sim.cash = round(sim.suppliers["S2"].unit_cost * (affordable_units + 0.25), 2)
+
+    plan = _supply_context(sim)
+
+    assert plan["eta_day_by_supplier"]["S1"] == 11
+    assert plan["suggested_order_qty_by_supplier"]["S1"] == 0
+    assert plan["suggested_order_qty_by_supplier"]["S2"] == affordable_units
+    assert plan["purchase_needed_today"] is bool(affordable_units)
+    if plan["purchase_needed_today"]:
+        ctx = ToolContext(sim=sim, approve=default_order_policy)
+        observation = build_registry(2).call(
+            "place_order", {"supplier_id": "S2", "qty": affordable_units}, ctx,
+        )
+        assert observation["result"]["qty"] == affordable_units
 
 
 def test_order_idempotency_within_day():

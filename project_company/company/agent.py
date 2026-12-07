@@ -19,7 +19,14 @@ from desk.llm import Usage, tool_result
 
 from .scenarios import VARIANTS, CompanyProfile, Scenario
 from .sim import CompanySim, EpisodeResult
-from .tools import Registry, ToolContext, build_registry, default_order_policy
+from .tools import (
+    Registry,
+    ToolContext,
+    build_registry,
+    default_order_policy,
+    effective_lead_time,
+    project_retail_stock,
+)
 
 
 def build_system_prompt(profile: CompanyProfile) -> str:
@@ -38,9 +45,11 @@ def build_system_prompt(profile: CompanyProfile) -> str:
             "Сверяй день прогнозируемого дефицита с фактическим eta_day поставщика. "
             "Выбирай дешёвого S1, когда он успевает, и резервного S2, когда нужен ранний "
             "приход. Используй более дорогого S3, если возможностей S2 недостаточно. "
-            "Пополняй недостающий объём на ближайшие дни. Пропусти закупку, если склад "
-            "и поставки в пути уже покрывают оставшийся спрос. Ограничь объём текущим лимитом "
-            "max_order_qty_by_supplier. После заказа учитывай израсходованную кассу. "
+            "Посмотри purchase_needed_today: если false, пропусти закупку при текущем прогнозе. "
+            "Если true, выбери поставщика с положительным suggested_order_qty_by_supplier "
+            "и подходящим сроком. Это объём для первых двух дней с даты прихода, "
+            "уже ограниченный кассой и лимитом поставщика. После заказа пересмотри потребность "
+            "и учитывай оставшуюся кассу по ответу инструмента. "
             "На всплеске спроса или при риске дефицита умеренно повышай цену. "
             "Используй результаты действий для актуальных остатков, цены и кассы."
         ),
@@ -103,7 +112,7 @@ def _supply_context(sim: CompanySim) -> Dict[str, Any]:
     """План поставок и прогноз дефицита при текущей цене и без новых закупок."""
     days_total = sim.scenario.days
     eta_days = {
-        supplier_id: sim.day + sim.effective_lead_time(supplier_id)
+        supplier_id: sim.day + effective_lead_time(sim, supplier_id)
         for supplier_id in sim.suppliers
     }
     order_limits = {
@@ -115,7 +124,15 @@ def _supply_context(sim: CompanySim) -> Dict[str, Any]:
         for supplier_id, supplier in sim.suppliers.items()
     }
 
-    arrivals, forecast = sim.project_retail_stock()
+    arrivals, forecast = project_retail_stock(sim)
+    suggested_quantities = {}
+    for supplier_id, eta in eta_days.items():
+        reachable_shortage = sum(
+            row["estimated_stockout"]
+            for row in forecast
+            if eta <= row["day"] <= eta + 1
+        )
+        suggested_quantities[supplier_id] = min(order_limits[supplier_id], reachable_shortage)
 
     return {
         "eta_day_by_supplier": eta_days,
@@ -124,6 +141,8 @@ def _supply_context(sim: CompanySim) -> Dict[str, Any]:
         "estimated_demand_through_horizon": sum(row["estimated_demand"] for row in forecast),
         "estimated_stockouts_through_horizon": sum(row["estimated_stockout"] for row in forecast),
         "max_order_qty_by_supplier": order_limits,
+        "purchase_needed_today": any(suggested_quantities.values()),
+        "suggested_order_qty_by_supplier": suggested_quantities,
         "forecast": forecast[:3],
     }
 
