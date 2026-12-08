@@ -27,7 +27,7 @@ def evaluate(steps):
         }
     )
     return inspect_case(
-        [{"day": 1, "status": "committed", "steps": steps}], 1, 1, "test"
+        [{"day": 1, "status": "committed", "steps": steps}], 1, 2, "test"
     )
 
 

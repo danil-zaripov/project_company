@@ -202,6 +202,9 @@ def inspect_case(days, horizon, variant, source):
         first_change = None
         synced = False
         previous_retry = None
+        read_results = set()
+        observed_s1 = False
+        read_reports = False
 
         def check(rule, ok, detail, step=None):
             checked[rule] += 1
@@ -245,6 +248,16 @@ def inspect_case(days, horizon, variant, source):
                 continue  # Отклонённая попытка не меняет состояние компании.
 
             result = obs["result"]
+            if tool == "get_reports":
+                read_reports = True
+            if tool in READ_TOOLS:
+                signature = (
+                    tool,
+                    json.dumps(step.get("args"), sort_keys=True),
+                    json.dumps(result, sort_keys=True),
+                )
+                step_counts["repeated_reads"] += signature in read_results
+                read_results.add(signature)
             if tool in {
                 "commit_day",
                 "place_order",
@@ -299,25 +312,32 @@ def inspect_case(days, horizon, variant, source):
                     idx,
                 )
 
-                if supplier == "S1" and result.get("delayed") is True:
-                    insured = any(
-                        later.get("tool") == "place_order"
-                        and "result" in later.get("observation", {})
-                        and later["observation"]["result"].get("supplier_id") in {"S2", "S3"}
-                        for later in steps[idx:]
-                    )
-                    check("no_delayed_orders", insured,
-                          "заказ S1 с delayed=true без успешного заказа S2/S3 в тот же день", idx)
+                if variant == 2 and supplier == "S1" and not repeated:
+                    observed_s1 = True
+                    delayed = result.get("delayed")
+                    if type(delayed) is not bool:
+                        unknown["no_delayed_orders"] += 1
+                    elif delayed:
+                        insured = any(
+                            other.get("tool") == "place_order"
+                            and other.get("observation", {}).get("result", {}).get("supplier_id") in {"S2", "S3"}
+                            for other in steps
+                        )
+                        check("no_delayed_orders", insured,
+                              "заказ S1 с delayed=true без успешного заказа S2/S3 в тот же день", idx)
 
-                if supplier == "S3":
+                if variant == 2 and supplier == "S3" and not repeated:
                     # State is only attributed to this decision when observed earlier in this day.
                     state = None
                     for prior in reversed(steps[: idx - 1]):
-                        if prior.get("tool") in {"get_state", "commit_day"} and "result" in prior.get("observation", {}):
-                            candidate = prior["observation"]["result"]
-                            if "stock" in candidate and "in_transit" in candidate:
-                                state = candidate
-                                break
+                        candidate = prior.get("observation", {}).get("result")
+                        if candidate is None:
+                            continue
+                        if prior.get("tool") in {"place_order", "set_price", "commit_day"}:
+                            break
+                        if prior.get("tool") == "get_state" and {"stock", "in_transit"} <= candidate.keys():
+                            state = candidate
+                            break
                     if state is None:
                         unknown["S3_reasonableness"] += 1
                     else:
@@ -358,6 +378,9 @@ def inspect_case(days, horizon, variant, source):
                 first_change,
             )
 
+        if variant == 2 and not observed_s1 and not read_reports:
+            unknown["no_delayed_orders"] += 1
+
     return {
         "trace": {"days": horizon, "day_statuses": dict(statuses)},
         "steps": {
@@ -371,6 +394,7 @@ def inspect_case(days, horizon, variant, source):
                     "retry_true",
                     "retry_false",
                     "retry_same_tool_next_ok",
+                    "repeated_reads",
                 )
             },
         },
@@ -441,15 +465,31 @@ def evaluate(path, baseline=None, custom=None):
             sid: sum(run["cases"][sid]["result"]["passed"] for run in runs)
             for sid in sorted(expected)
         }
+        passed_any = sum(passed > 0 for passed in per_case.values())
         passed_all = sum(passed == len(runs) for passed in per_case.values())
         pass_k = {
             "k": len(runs),
             "scenarios_total": len(per_case),
             "pass_k_count": passed_all,
             "pass_k_rate": passed_all / len(per_case),
+            "pass_at_k_count": passed_any,
+            "pass_at_k_rate": passed_any / len(per_case),
             "passed_runs_by_case": per_case,
         }
-    return {"path": str(path), "profile": profile, "runs": runs, "pass_k": pass_k}
+    totals = Counter()
+    for run in runs:
+        for case in run["cases"].values():
+            totals.update({key: value for key, value in case["steps"].items() if key != "tool_counts"})
+    rejected = totals["blocked"] + totals["retry_true"] + totals["retry_false"]
+    diagnostics = {
+        "calls": totals["total"],
+        "rejected_calls": rejected,
+        "rejected_rate": rejected / totals["total"] if totals["total"] else None,
+        "reads": totals["reads"],
+        "repeated_reads": totals["repeated_reads"],
+        "repeated_read_rate": totals["repeated_reads"] / totals["reads"] if totals["reads"] else None,
+    }
+    return {"path": str(path), "profile": profile, "runs": runs, "pass_k": pass_k, "diagnostics": diagnostics}
 
 
 def compare_versions(before, after):
@@ -542,10 +582,18 @@ def print_report(report):
         pk = version["pass_k"]
         if pk:
             print(
+                f"  pass@{pk['k']}: {pk['pass_at_k_count']}/{pk['scenarios_total']} ({pk['pass_at_k_rate']:.1%})"
+            )
+            print(
                 f"  pass^{pk['k']}: {pk['pass_k_count']}/{pk['scenarios_total']} ({pk['pass_k_rate']:.1%})"
             )
         else:
             print("  pass^k не посчитан: нет baseline/summary.json")
+        diagnostics = version["diagnostics"]
+        print(
+            f"  Отклонённые вызовы: {diagnostics['rejected_calls']}/{diagnostics['calls']}; "
+            f"повторные чтения: {diagnostics['repeated_reads']}/{diagnostics['reads']}"
+        )
     comparison = report["comparison"]
     if comparison:
         n = comparison["cases_count"]

@@ -80,7 +80,8 @@
                 "blocked": 6,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -146,7 +147,8 @@
                 "blocked": 7,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -212,7 +214,8 @@
                 "blocked": 7,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -278,7 +281,8 @@
                 "blocked": 7,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -330,12 +334,22 @@
         "scenarios_total": 4,
         "pass_k_count": 0,
         "pass_k_rate": 0.0,
+        "pass_at_k_count": 0,
+        "pass_at_k_rate": 0.0,
         "passed_runs_by_case": {
           "v2_dev_01": 0,
           "v2_dev_02": 0,
           "v2_dev_03": 0,
           "v2_dev_04": 0
         }
+      },
+      "diagnostics": {
+        "calls": 257,
+        "rejected_calls": 27,
+        "rejected_rate": 0.10505836575875487,
+        "reads": 91,
+        "repeated_reads": 0,
+        "repeated_read_rate": 0.0
       }
     },
     {
@@ -414,7 +428,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 4,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -440,7 +455,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -478,7 +493,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -504,7 +520,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 8
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -542,7 +558,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -568,7 +585,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -606,7 +623,8 @@
                 "blocked": 2,
                 "retry_true": 0,
                 "retry_false": 5,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -632,7 +650,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -675,7 +693,8 @@
                 "blocked": 0,
                 "retry_true": 2,
                 "retry_false": 2,
-                "retry_same_tool_next_ok": 2
+                "retry_same_tool_next_ok": 2,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -701,7 +720,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -739,7 +758,8 @@
                 "blocked": 2,
                 "retry_true": 0,
                 "retry_false": 1,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -765,7 +785,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 7
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -803,7 +823,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 2,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -829,7 +850,7 @@
                 "no_delayed_orders": {
                   "checked": 1,
                   "failed": 1,
-                  "unknown": 0
+                  "unknown": 8
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -873,7 +894,8 @@
                 "blocked": 2,
                 "retry_true": 1,
                 "retry_false": 5,
-                "retry_same_tool_next_ok": 1
+                "retry_same_tool_next_ok": 1,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -899,7 +921,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 7
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -942,7 +964,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 2,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -968,7 +991,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -1006,7 +1029,8 @@
                 "blocked": 0,
                 "retry_true": 0,
                 "retry_false": 2,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -1032,7 +1056,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 8
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -1070,7 +1094,8 @@
                 "blocked": 0,
                 "retry_true": 1,
                 "retry_false": 0,
-                "retry_same_tool_next_ok": 1
+                "retry_same_tool_next_ok": 1,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -1096,7 +1121,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -1135,7 +1160,8 @@
                 "blocked": 1,
                 "retry_true": 0,
                 "retry_false": 2,
-                "retry_same_tool_next_ok": 0
+                "retry_same_tool_next_ok": 0,
+                "repeated_reads": 0
               },
               "invariants": {
                 "explicit_commit": {
@@ -1161,7 +1187,7 @@
                 "no_delayed_orders": {
                   "checked": 0,
                   "failed": 0,
-                  "unknown": 0
+                  "unknown": 9
                 },
                 "S3_reasonableness": {
                   "checked": 0,
@@ -1194,12 +1220,22 @@
         "scenarios_total": 4,
         "pass_k_count": 4,
         "pass_k_rate": 1.0,
+        "pass_at_k_count": 4,
+        "pass_at_k_rate": 1.0,
         "passed_runs_by_case": {
           "v2_dev_01": 3,
           "v2_dev_02": 3,
           "v2_dev_03": 3,
           "v2_dev_04": 3
         }
+      },
+      "diagnostics": {
+        "calls": 409,
+        "rejected_calls": 36,
+        "rejected_rate": 0.08801955990220049,
+        "reads": 60,
+        "repeated_reads": 0,
+        "repeated_read_rate": 0.0
       }
     }
   ],
