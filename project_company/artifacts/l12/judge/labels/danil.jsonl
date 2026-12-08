@@ -1,20 +1,20 @@
-{"scenario_id": "case-2", "day": 7, "label": false}
-{"scenario_id": "case-3", "day": 7, "label": null}
-{"scenario_id": "case-2", "day": 2, "label": true}
-{"scenario_id": "case-2", "day": 10, "label": true}
-{"scenario_id": "case-3", "day": 4, "label": false}
-{"scenario_id": "case-2", "day": 1, "label": true}
-{"scenario_id": "case-3", "day": 2, "label": null}
-{"scenario_id": "case-1", "day": 4, "label": true}
-{"scenario_id": "case-1", "day": 9, "label": true}
-{"scenario_id": "case-2", "day": 8, "label": true}
-{"scenario_id": "case-3", "day": 1, "label": true}
-{"scenario_id": "case-1", "day": 1, "label": false}
-{"scenario_id": "case-1", "day": 3, "label": true}
-{"scenario_id": "case-3", "day": 3, "label": true}
-{"scenario_id": "case-3", "day": 5, "label": null}
-{"scenario_id": "case-2", "day": 9, "label": true}
-{"scenario_id": "case-3", "day": 6, "label": null}
-{"scenario_id": "case-3", "day": 8, "label": null}
-{"scenario_id": "case-1", "day": 5, "label": true}
-{"scenario_id": "case-1", "day": 8, "label": null}
+{"scenario_id": "case-2", "day": 7, "label": false, "card": 1, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 7, "label": null, "card": 2, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-2", "day": 2, "label": true, "card": 3, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-2", "day": 10, "label": true, "card": 4, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 4, "label": false, "card": 5, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-2", "day": 1, "label": true, "card": 6, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 2, "label": null, "card": 7, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 4, "label": true, "card": 8, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 9, "label": true, "card": 9, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-2", "day": 8, "label": true, "card": 10, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 1, "label": true, "card": 11, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 1, "label": false, "card": 12, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 3, "label": true, "card": 13, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 3, "label": true, "card": 14, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 5, "label": null, "card": 15, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-2", "day": 9, "label": true, "card": 16, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 6, "label": null, "card": 17, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-3", "day": 8, "label": null, "card": 18, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 5, "label": true, "card": 19, "annotator": "Данил Зарипов"}
+{"scenario_id": "case-1", "day": 8, "label": null, "card": 20, "annotator": "Данил Зарипов"}

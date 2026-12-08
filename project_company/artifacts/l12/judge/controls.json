@@ -1,0 +1,52 @@
+[
+  {
+    "card": 1,
+    "source": "artifacts/l11/v2_team_02_dev/v1/run_1/traces.jsonl",
+    "scenario_id": "v2_dev_02",
+    "day": 7,
+    "change": [
+      "S2 90 шт",
+      "S2 70 шт"
+    ]
+  },
+  {
+    "card": 5,
+    "source": "artifacts/l11/v2_team_02_dev/v1/run_2/traces.jsonl",
+    "scenario_id": "v2_dev_03",
+    "day": 4,
+    "change": [
+      "Цена 222",
+      "Цена 218"
+    ]
+  },
+  {
+    "card": 8,
+    "source": "artifacts/l11/v2_team_02_dev/v1/run_1/traces.jsonl",
+    "scenario_id": "v2_dev_01",
+    "day": 4,
+    "change": [
+      "до 228",
+      "до 226"
+    ]
+  },
+  {
+    "card": 12,
+    "source": "artifacts/l11/v2_team_02_dev/v1/run_1/traces.jsonl",
+    "scenario_id": "v2_dev_01",
+    "day": 1,
+    "change": [
+      "S2 26 (eta2)",
+      "S2 26 (eta4)"
+    ]
+  },
+  {
+    "card": 14,
+    "source": "artifacts/l11/v2_team_02_dev/v1/run_2/traces.jsonl",
+    "scenario_id": "v2_dev_03",
+    "day": 3,
+    "change": [
+      "S1 43ед (eta8)",
+      "S3 43ед (eta8)"
+    ]
+  }
+]

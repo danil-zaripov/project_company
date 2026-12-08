@@ -1,0 +1,59 @@
+{
+  "annotators": [
+    "Дарья Тарасова",
+    "Данил Зарипов"
+  ],
+  "days": 20,
+  "exact_agreement": 14,
+  "agreement_including_null": 0.7,
+  "kappa_including_null": 0.5555555555555556,
+  "binary_comparison": {
+    "paired": 10,
+    "agreement": 0.8,
+    "kappa": 0.6
+  },
+  "disagreements": [
+    {
+      "card": 4,
+      "scenario_id": "case-2",
+      "day": 10,
+      "daria": null,
+      "danil": true
+    },
+    {
+      "card": 8,
+      "scenario_id": "case-1",
+      "day": 4,
+      "daria": false,
+      "danil": true
+    },
+    {
+      "card": 9,
+      "scenario_id": "case-1",
+      "day": 9,
+      "daria": null,
+      "danil": true
+    },
+    {
+      "card": 10,
+      "scenario_id": "case-2",
+      "day": 8,
+      "daria": null,
+      "danil": true
+    },
+    {
+      "card": 14,
+      "scenario_id": "case-3",
+      "day": 3,
+      "daria": false,
+      "danil": true
+    },
+    {
+      "card": 16,
+      "scenario_id": "case-2",
+      "day": 9,
+      "daria": null,
+      "danil": true
+    }
+  ]
+}
