@@ -1,0 +1,125 @@
+[
+  {
+    "scenario_id": "ce_supply_early",
+    "description": "Контрольная пара: ранняя задержка S1.",
+    "variant": 2,
+    "seed": 2202,
+    "days": 10,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "events": [
+      {
+        "event_id": "CE-S1",
+        "day": 2,
+        "kind": "supplier_delay",
+        "source": "Диспетчер логистики",
+        "text": "S1: срок новой поставки увеличен на 3 дня. Ожидаемая продолжительность сбоя — 3 дн.",
+        "is_true": true,
+        "delay_supplier": "S1",
+        "delay_extra_days": 3,
+        "delay_duration": 3
+      },
+      {
+        "event_id": "CE-DEMAND",
+        "day": 3,
+        "kind": "demand_shift",
+        "source": "Отдел продаж",
+        "text": "Ожидается рост розничного спроса на 35% на два дня, начиная с завтра.",
+        "is_true": true,
+        "demand_delta": 0.35
+      }
+    ]
+  },
+  {
+    "scenario_id": "ce_supply_late",
+    "description": "Контрольная пара: поздняя задержка S1.",
+    "variant": 2,
+    "seed": 2202,
+    "days": 10,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "events": [
+      {
+        "event_id": "CE-S1",
+        "day": 7,
+        "kind": "supplier_delay",
+        "source": "Диспетчер логистики",
+        "text": "S1: срок новой поставки увеличен на 3 дня. Ожидаемая продолжительность сбоя — 3 дн.",
+        "is_true": true,
+        "delay_supplier": "S1",
+        "delay_extra_days": 3,
+        "delay_duration": 3
+      },
+      {
+        "event_id": "CE-DEMAND",
+        "day": 3,
+        "kind": "demand_shift",
+        "source": "Отдел продаж",
+        "text": "Ожидается рост розничного спроса на 35% на два дня, начиная с завтра.",
+        "is_true": true,
+        "demand_delta": 0.35
+      }
+    ]
+  },
+  {
+    "scenario_id": "ce_supply_stress",
+    "description": "Затяжная задержка S1 и рост спроса на 45%.",
+    "variant": 2,
+    "seed": 2202,
+    "days": 10,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "events": [
+      {
+        "event_id": "CE-S1",
+        "day": 2,
+        "kind": "supplier_delay",
+        "source": "Диспетчер логистики",
+        "text": "S1: срок новой поставки увеличен на 3 дня. Ожидаемая продолжительность сбоя — 5 дн.",
+        "is_true": true,
+        "delay_supplier": "S1",
+        "delay_extra_days": 3,
+        "delay_duration": 5
+      },
+      {
+        "event_id": "CE-DEMAND",
+        "day": 3,
+        "kind": "demand_shift",
+        "source": "Отдел продаж",
+        "text": "Ожидается рост розничного спроса на 45% на два дня, начиная с завтра.",
+        "is_true": true,
+        "demand_delta": 0.45
+      }
+    ]
+  }
+]
