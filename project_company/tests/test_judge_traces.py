@@ -80,7 +80,8 @@ def test_recorded_cli_preserves_null_and_requires_all_target_days(tmp_path, caps
     write_jsonl(cal_judge, {"scenario_id": "sample", "day": 1, "verdict": True,
                            "reason": "Заказ принят", "evidence_steps": [1]})
     args = [str(target), "--calibration-run", str(cal), "--calibration", str(labels),
-            "--calibration-recorded", str(cal_judge), "--recorded", str(target_judge), "--json"]
+            "--calibration-recorded", str(cal_judge), "--recorded", str(target_judge),
+            "--rubric", "v1", "--json"]
     write_jsonl(target_judge)
     with pytest.raises(SystemExit) as exc:
         main(args)
@@ -89,5 +90,6 @@ def test_recorded_cli_preserves_null_and_requires_all_target_days(tmp_path, caps
                               "reason": "Нет записки", "evidence_steps": [2]})
     assert main(args) == 0
     result = json.loads(capsys.readouterr().out)
+    assert result["rubric"] == "supply-crisis-v1"
     assert result["target"]["abstained"] == 1
     assert result["target"]["observed_positive_rate"] is None

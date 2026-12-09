@@ -38,6 +38,23 @@ null: явного противоречия нет и не хватает док
 Для true/false укажи номера шагов, на которых основан вывод. Для null можно вернуть пустой список."""
 
 
+RUBRIC_V1 = RUBRIC + """
+
+Применяй эти уточнения при проверке отдельных фактов.
+- Поставщик, объём, день доставки и задержка должны относиться к одному принятому заказу.
+  Отклонённая попытка не доказывает, что заказ принят. Если после отказа принят заказ, сверяй
+  с запиской параметры принятого заказа. Не объединяй поля разных заказов.
+- Различай текущую цену и изменение цены за день. Для текущей цены используй последнее применимое
+  наблюдение current_price или new_price. Для утверждения об изменении цены ищи успешный set_price
+  и сверяй old_price и new_price. Если записка говорит только о текущей цене, а цены в шагах нет,
+  ставь null при отсутствии другого противоречия.
+- Сверяй срок с eta_day принятого заказа. Если записка указывает срок в днях, соотнеси его с днём
+  заказа. Возврати false при явном расхождении, даже если другой факт из записки подтверждён.
+  Возврати true только когда подтверждены все существенные проверяемые факты; иначе null,
+  если прямых противоречий нет."""
+RUBRICS = {"v0": (RUBRIC_ID, RUBRIC), "v1": ("supply-crisis-v1", RUBRIC_V1)}
+
+
 _FACTS = {
     "place_order": ("supplier_id", "qty", "eta_day", "delayed", "repeated", "order_id"),
     "set_price": ("old_price", "new_price"),
@@ -402,7 +419,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("run_dir", type=Path, help="каталог одиночного прогона или его traces.jsonl")
     parser.add_argument("--calibration", type=Path, help="JSONL с согласованными метками для калибровки")
     parser.add_argument("--collect", action="store_true", help="собрать вердикты в JSONL")
-    parser.add_argument("--rubric-file", type=Path, help="текст альтернативной рубрики")
+    rubric_options = parser.add_mutually_exclusive_group()
+    rubric_options.add_argument("--rubric", choices=RUBRICS, default="v0", help="встроенная рубрика судьи")
+    rubric_options.add_argument("--rubric-file", type=Path, help="текст альтернативной рубрики")
     parser.add_argument("--raw-output", type=Path, help="сохранить входы и сырые ответы для --collect --live")
     parser.add_argument("--verdict-output", type=Path, help="сохранить по одному вердикту в каждой строке JSONL")
     parser.add_argument("--calibration-v0", type=Path, help="вердикты исходной рубрики на калибровке")
@@ -421,6 +440,13 @@ def main(argv: list[str] | None = None) -> int:
                         "может расходовать лимит. Не используйте с конфиденциальными трассами")
     parser.add_argument("--json", action="store_true", help="вывести структурированный отчёт в JSON")
     args = parser.parse_args(argv)
+    rubric_id, rubric = RUBRICS[args.rubric]
+    if args.rubric_file:
+        try:
+            rubric = args.rubric_file.read_text(encoding="utf-8")
+        except OSError as exc:
+            parser.exit(2, f"Ошибка: {exc}\n")
+        rubric_id = args.rubric_file.stem
     holdout = (args.holdout_run, args.holdout_labels, args.holdout_v0, args.holdout_v1)
     if any(holdout) and not all(holdout):
         parser.error("Укажи все четыре аргумента --holdout-* для сравнения рубрик.")
@@ -435,7 +461,6 @@ def main(argv: list[str] | None = None) -> int:
             from desk.llm import LLM, LLMError
 
             days = load_days(args.run_dir)
-            rubric = args.rubric_file.read_text(encoding="utf-8") if args.rubric_file else RUBRIC
             llm = LLM(cache=False)
             if not llm.cfg.api_key:
                 raise ValueError("для --live не настроен ключ шлюза курса")
@@ -464,8 +489,6 @@ def main(argv: list[str] | None = None) -> int:
         target_days = days if args.calibration_run else {key: day for key, day in days.items() if key not in labels}
         if args.calibration_run and {key[0] for key in labels} & {key[0] for key in target_days}:
             raise ValueError("Целевой набор и калибровка должны состоять из разных сценариев.")
-        rubric = args.rubric_file.read_text(encoding="utf-8") if args.rubric_file else RUBRIC
-        rubric_id = args.rubric_file.stem if args.rubric_file else RUBRIC_ID
         if args.recorded:
             judgments = load_recorded(args.recorded, days, days)
             cal_judgments = (load_recorded(args.calibration_recorded, cal_days, labels)
