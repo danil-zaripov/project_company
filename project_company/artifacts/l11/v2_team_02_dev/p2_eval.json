@@ -723,12 +723,19 @@
                   "unknown": 9
                 },
                 "S3_reasonableness": {
-                  "checked": 0,
-                  "failed": 0,
-                  "unknown": 1
+                  "checked": 1,
+                  "failed": 1,
+                  "unknown": 0
                 }
               },
-              "findings": [],
+              "findings": [
+                {
+                  "rule": "S3_reasonableness",
+                  "day": 2,
+                  "step": 3,
+                  "detail": "необоснованный заказ S3 на 16 ед., поставка в день 3; дефицит в первые два дня с поставки = 0, до конца сценария 49 д."
+                }
+              ],
               "result": {
                 "net_profit": 25151.25,
                 "policy_violations": 0,

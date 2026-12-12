@@ -176,14 +176,45 @@ def run_dirs(path):
     return [directory for _, directory in dirs]
 
 
-def inspect_case(days, horizon, variant, source):
+def s3_shortage(day, eta, closing_stock, demand_by_day, arrivals):
+    """Дефицит без нового заказа по фактическому спросу, записанному симулятором."""
+    if not nonnegative_int(closing_stock) or eta <= day:
+        return None
+    near_term = through_horizon = 0
+    stock = closing_stock  # В варианте 2 поставки приходят не раньше следующего дня.
+    for demand_day, demand in enumerate(demand_by_day[day:], day + 1):
+        if not nonnegative_int(demand):
+            return None
+        stock += arrivals[demand_day]
+        shortage = max(0, demand - stock)
+        stock = max(0, stock - demand)
+        if demand_day >= eta:
+            through_horizon += shortage
+            # То же двухдневное окно с даты поставки, что и в плане закупок агента.
+            if demand_day <= eta + 1:
+                near_term += shortage
+    return near_term, through_horizon
+
+
+def inspect_case(days, horizon, variant, source, daily=None):
     """Детерминированные проверки записанных действий, без оценки намерений агента."""
     require(
         isinstance(days, list) and len(days) == horizon,
         f"{source}: число записанных дней не совпадает с days_completed={horizon}",
     )
-    statuses, tools, step_counts, checked, failed, unknown = (Counter() for _ in range(6))
+    statuses, tools, step_counts, checked, failed, unknown = (
+        Counter() for _ in range(6)
+    )
     findings = []
+    daily_results = {
+        row["day"]: row
+        for row in (daily if isinstance(daily, list) else [])
+        if isinstance(row, dict) and nonnegative_int(row.get("day"))
+    }
+    demand_by_day = [None] * horizon
+    closing_stock_by_day = {}
+    arrivals = Counter()
+    s3_orders = []
 
     for number_in_trace, day in enumerate(days, 1):
         require(
@@ -205,6 +236,9 @@ def inspect_case(days, horizon, variant, source):
         read_results = set()
         observed_s1 = False
         read_reports = False
+        day_result = daily_results.get(number_in_trace, {})
+        closing_stock = day_result.get("ending_stock", day.get("ending_stock"))
+        legacy_s3_state = None
 
         def check(rule, ok, detail, step=None):
             checked[rule] += 1
@@ -269,6 +303,9 @@ def inspect_case(days, horizon, variant, source):
                 )
             if tool == "commit_day":
                 commits.append((idx, result.get("day_closed")))
+                if result.get("day_closed") == number_in_trace:
+                    demand_by_day[number_in_trace - 1] = result.get("retail_demand")
+                    closing_stock = result.get("ending_stock", closing_stock)
             elif (
                 tool == "sync_departments"
                 and not commits
@@ -320,36 +357,46 @@ def inspect_case(days, horizon, variant, source):
                     elif delayed:
                         insured = any(
                             other.get("tool") == "place_order"
-                            and other.get("observation", {}).get("result", {}).get("supplier_id") in {"S2", "S3"}
+                            and other.get("observation", {})
+                            .get("result", {})
+                            .get("supplier_id")
+                            in {"S2", "S3"}
                             for other in steps
                         )
-                        check("no_delayed_orders", insured,
-                              "заказ S1 с delayed=true без успешного заказа S2/S3 в тот же день", idx)
+                        check(
+                            "no_delayed_orders",
+                            insured,
+                            "заказ S1 с delayed=true без успешного заказа S2/S3 в тот же день",
+                            idx,
+                        )
 
                 if variant == 2 and supplier == "S3" and not repeated:
-                    # State is only attributed to this decision when observed earlier in this day.
-                    state = None
-                    for prior in reversed(steps[: idx - 1]):
-                        candidate = prior.get("observation", {}).get("result")
-                        if candidate is None:
-                            continue
-                        if prior.get("tool") in {"place_order", "set_price", "commit_day"}:
-                            break
-                        if prior.get("tool") == "get_state" and {"stock", "in_transit"} <= candidate.keys():
-                            state = candidate
-                            break
-                    if state is None:
-                        unknown["S3_reasonableness"] += 1
-                    else:
-                        stock, transit = state["stock"], state["in_transit"]
-                        demand = state.get("demand", state.get("remaining_demand"))
-                        if not (number(stock) and number(transit) and number(demand)):
-                            unknown["S3_reasonableness"] += 1
-                        else:
-                            sufficient = stock + transit >= demand
-                            overordered = qty > max(0, demand - stock - transit)
-                            check("S3_reasonableness", not (sufficient or overordered),
-                                  "заказ S3 при достаточных запасах или сверх оставшегося спроса", idx)
+                    s3_orders.append(
+                        (
+                            number_in_trace,
+                            idx,
+                            eta,
+                            qty,
+                            arrivals.copy(),
+                            legacy_s3_state,
+                        )
+                    )
+                if variant == 2 and not repeated:
+                    arrivals[eta] += qty
+                    legacy_s3_state = None
+
+            if tool == "get_state" and isinstance(result, dict):
+                stock, transit = result.get("stock"), result.get("in_transit")
+                demand = result.get("demand", result.get("remaining_demand"))
+                if {"stock", "in_transit"} <= result.keys():
+                    legacy_s3_state = None
+                    if all(
+                        number(value) and value >= 0
+                        for value in (stock, transit, demand)
+                    ):
+                        legacy_s3_state = max(0, demand - stock - transit)
+            elif tool in {"set_price", "commit_day"}:
+                legacy_s3_state = None
 
             if (
                 not commits
@@ -380,6 +427,36 @@ def inspect_case(days, horizon, variant, source):
 
         if variant == 2 and not observed_s1 and not read_reports:
             unknown["no_delayed_orders"] += 1
+        if demand_by_day[number_in_trace - 1] is None:
+            demand_by_day[number_in_trace - 1] = day_result.get("retail_demand")
+        closing_stock_by_day[number_in_trace] = closing_stock
+
+    rule = "S3_reasonableness"
+    for day, idx, eta, qty, prior_arrivals, legacy_shortage in s3_orders:
+        shortage = s3_shortage(
+            day, eta, closing_stock_by_day[day], demand_by_day, prior_arrivals
+        )
+        if shortage is None and legacy_shortage is not None:
+            shortage = (legacy_shortage, legacy_shortage)
+        if shortage is None:
+            unknown[rule] += 1
+            continue
+        near_term, through_horizon = shortage
+        checked[rule] += 1
+        if near_term == 0 or qty > through_horizon:
+            failed[rule] += 1
+            findings.append(
+                {
+                    "rule": rule,
+                    "day": day,
+                    "step": idx,
+                    "detail": (
+                        f"необоснованный заказ S3 на {qty} ед., поставка в день {eta}; "
+                        f"дефицит в первые два дня с поставки = {near_term}, "
+                        f"до конца сценария {through_horizon} д."
+                    ),
+                }
+            )
 
     return {
         "trace": {"days": horizon, "day_statuses": dict(statuses)},
@@ -399,7 +476,12 @@ def inspect_case(days, horizon, variant, source):
             },
         },
         "invariants": {
-            key: {"checked": checked[key], "failed": failed[key], "unknown": unknown[key]} for key in RULES
+            key: {
+                "checked": checked[key],
+                "failed": failed[key],
+                "unknown": unknown[key],
+            }
+            for key in RULES
         },
         "findings": findings,
     }
@@ -454,6 +536,7 @@ def evaluate(path, baseline=None, custom=None):
                     expected[sid],
                     profile["variant"],
                     f"{trace_file}, {sid}",
+                    daily=ep.get("daily"),
                 ),
                 "result": result,
             }
@@ -479,7 +562,13 @@ def evaluate(path, baseline=None, custom=None):
     totals = Counter()
     for run in runs:
         for case in run["cases"].values():
-            totals.update({key: value for key, value in case["steps"].items() if key != "tool_counts"})
+            totals.update(
+                {
+                    key: value
+                    for key, value in case["steps"].items()
+                    if key != "tool_counts"
+                }
+            )
     rejected = totals["blocked"] + totals["retry_true"] + totals["retry_false"]
     diagnostics = {
         "calls": totals["total"],
@@ -487,9 +576,17 @@ def evaluate(path, baseline=None, custom=None):
         "rejected_rate": rejected / totals["total"] if totals["total"] else None,
         "reads": totals["reads"],
         "repeated_reads": totals["repeated_reads"],
-        "repeated_read_rate": totals["repeated_reads"] / totals["reads"] if totals["reads"] else None,
+        "repeated_read_rate": totals["repeated_reads"] / totals["reads"]
+        if totals["reads"]
+        else None,
     }
-    return {"path": str(path), "profile": profile, "runs": runs, "pass_k": pass_k, "diagnostics": diagnostics}
+    return {
+        "path": str(path),
+        "profile": profile,
+        "runs": runs,
+        "pass_k": pass_k,
+        "diagnostics": diagnostics,
+    }
 
 
 def compare_versions(before, after):
