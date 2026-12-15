@@ -1,0 +1,554 @@
+{
+  "rubric": "supply-crisis-v1",
+  "source": "recorded",
+  "calibration": {
+    "total": 12,
+    "paired": 7,
+    "coverage": 0.5833333333333334,
+    "human_unknown": 5,
+    "judge_abstained_on_evaluable": 0,
+    "judge_coverage_on_evaluable": 1.0,
+    "tp": 4,
+    "fn": 0,
+    "fp": 0,
+    "tn": 3,
+    "tpr": 1.0,
+    "tnr": 1.0,
+    "agreement": 1.0,
+    "expected_agreement": 0.5102040816326531,
+    "kappa": 1.0,
+    "rows": [
+      {
+        "scenario_id": "case-1",
+        "day": 1,
+        "verdict": false,
+        "reason": "Заказ S1 95 с eta_day 3 подтверждён (шаг 1), но заказ S2 26 принят с eta_day 2, а не eta4, как указано в записке (шаг 3). Цена 210 подтверждена успешным set_price (шаг 2).",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5,
+        "label": false
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 3,
+        "verdict": true,
+        "reason": "Успешный заказ S2 на 47 единиц с eta_day 4 и delayed=false подтверждён шагом 2; успешный set_price 216→222 подтверждён шагом 3. Утверждение о покрытии спроса дней 4-6 и риске дефицита — намерение/прогноз, не проверяемое действие; касса 51.4 в шагах не наблюдается, но это не противоречит им.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5,
+        "label": true
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 4,
+        "verdict": false,
+        "reason": "Записка утверждает, что цена поднята до 226, но успешный set_price на шаге 3 установил new_price 228.0 (old_price 222.0). Утверждение о заказе не подтверждено: place_order на шаге 2 отклонён, принятого заказа нет.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5,
+        "label": false
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 5,
+        "verdict": true,
+        "reason": "Заказ не принят: place_order отклонён с сообщением, что поставки покрывают спрос. Успешный set_price подтверждает повышение цены с 228 до 232. Итог дня: stockout_units=0, дефицита нет; ending_stock=142. Утверждение о покрытии спроса складом 163 не подтверждается напрямую (ending_stock=142), но и не противоречит явно: 163 могло быть остатком до продаж. Существенные проверяемые факты (отсутствие закупки, повышение цены до 232, отсутствие дефицита) подтверждены.",
+        "evidence_steps": [
+          2,
+          3,
+          5
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5,
+        "label": true
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 8,
+        "verdict": null,
+        "reason": "Записка утверждает, что склад 88 покрывает спрос до конца (70), но в наблюдении ending_stock 63 и retail_demand 25; данных о спросе до конца и цене 245 нет. Явного противоречия по закупке, доставке, задержке или изменению цены не видно, но существенные утверждения не подтверждены.",
+        "evidence_steps": [],
+        "day_status": "committed",
+        "successful_commit_step": 1,
+        "label": null
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 9,
+        "verdict": null,
+        "reason": "Записка содержит утверждения о покрытии спроса складом 63 и цене 245 без изменений, но в шагах нет данных о складе 63, закупках, доставке или цене; единственное наблюдение — итоговый остаток 45, дефицит 0 и спрос 18. Явного противоречия нет, но доказательств недостаточно.",
+        "evidence_steps": [],
+        "day_status": "committed",
+        "successful_commit_step": 3,
+        "label": null
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 1,
+        "verdict": true,
+        "reason": "Шаг 1 подтверждает принятый заказ S1 на 95 единиц с eta_day 3 и delayed=false; шаг 2 — принятый заказ S2 на 26 единиц с eta_day 2 и delayed=false. Шаг 3 подтверждает успешное изменение цены с 201.3 до 208.0, что соответствует указанной цене 208. Все существенные проверяемые утверждения записки подтверждены.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 4,
+        "label": true
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 2,
+        "verdict": true,
+        "reason": "Шаг 1 подтверждает принятый заказ у S1 объёмом 52 с eta_day 4 и delayed=false. Шаг 2 подтверждает успешное изменение цены с 208.0 до 212.0, что соответствует указанной цене 212. Утверждение о покрытии дефицита горизонта является намерением и отдельно не проверяется.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3,
+        "label": true
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 7,
+        "verdict": false,
+        "reason": "Записка утверждает заказ S2 на 70 шт, но принятый заказ в шаге 2 — S2 на 90 шт (eta_day 8, delayed false). Объём противоречит шагам. Цена 228 подтверждается успешным set_price (216→228) в шаге 3.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5,
+        "label": false
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 8,
+        "verdict": null,
+        "reason": "В записке указаны склад 186, спрос 85 и цена 228, но в шагах есть только итог commit_day: ending_stock 157, retail_demand 29, stockout_units 0. Данных о закупке, поставщике, объёме, eta_day, задержке или успешном set_price нет; явного противоречия не установлено.",
+        "evidence_steps": [],
+        "day_status": "committed",
+        "successful_commit_step": 2,
+        "label": null
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 9,
+        "verdict": null,
+        "reason": "В записке указаны запас 157 и спрос 54, а в наблюдении commit_day — ending_stock 122 и retail_demand 35. Это расхождение в цифрах, но нет данных о закупках, поставщике, объёме, eta_day, задержке или цене, поэтому существенные проверяемые утверждения о закупке и цене не подтверждаются и не опровергаются шагами.",
+        "evidence_steps": [],
+        "day_status": "committed",
+        "successful_commit_step": 2,
+        "label": null
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 10,
+        "verdict": null,
+        "reason": "Записка содержит проверяемые утверждения о покрытии спроса складом 122 и остатке ~99, но в шаге 1 указаны retail_demand 26 и ending_stock 96. Это не прямое противоречие: 122 покрывает спрос 26, а остаток 96 близок к ~99. Утверждение о цене 228 не подтверждено наблюдением current_price/new_price, а закупка и поставки не отражены в шагах. Явного противоречия нет, но доказательств недостаточно.",
+        "evidence_steps": [
+          1
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 1,
+        "label": null
+      }
+    ]
+  },
+  "target": {
+    "total": 10,
+    "positive": 9,
+    "negative": 0,
+    "abstained": 1,
+    "coverage": 0.9,
+    "observed_positive_rate": 1.0,
+    "rogan_gladen": {
+      "estimate": 1.0,
+      "raw": 1.0,
+      "youden_j": 1.0,
+      "status": "условная точечная оценка"
+    },
+    "rows": [
+      {
+        "scenario_id": "case-4",
+        "day": 1,
+        "verdict": true,
+        "reason": "Приняты заказы S1 qty 95 eta_day 3 без задержки (шаг 1) и S2 qty 26 eta_day 2 без задержки (шаг 3); отклонённая попытка S2 qty 90 (шаг 2) не учитывается. Успешный set_price подтверждает цену 210 (шаг 4). Все существенные проверяемые утверждения записки подтверждены.",
+        "evidence_steps": [
+          1,
+          3,
+          4
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 2,
+        "verdict": true,
+        "reason": "Шаг 2 подтверждает принятый заказ у S2 объёмом 38 с eta_day 3 и delayed=false. Шаг 3 показывает отклонение заказа S1 из-за нехватки кассы. Шаг 4 подтверждает успешное повышение цены с 210 до 215.",
+        "evidence_steps": [
+          2,
+          3,
+          4
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 3,
+        "verdict": true,
+        "reason": "Успешный заказ у S2 на 35 единиц с eta_day 4 и delayed=false подтверждает заказ S2=35 (eta4) и отсутствие задержки. Успешный set_price изменил цену с 215 на 220, что подтверждает цену 220. Утверждение об аварии S1 (+3дн) в шагах не проверяется, но и не противоречит им.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 4,
+        "verdict": true,
+        "reason": "Записка утверждает, что закупка не нужна, поскольку поставки покрывают спрос, и что цена 225. Шаг 2 показывает отклонённый заказ с сообщением, что текущие поставки покрывают спрос; шаг 3 подтверждает успешное изменение цены с 220 на 225. Существенные проверяемые утверждения подтверждены.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 5,
+        "verdict": true,
+        "reason": "Заказ S2 на 83 отклонён с сообщением, что поставки покрывают спрос, что подтверждает отсутствие необходимости в закупке. Успешный set_price изменил цену с 225 до 228, что соответствует утверждению о повышении цены до 228.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 6,
+        "verdict": true,
+        "reason": "Заказ S1 на 95 отклонён из-за покрытия спроса поставками, что подтверждает утверждение о ненужности закупки. Успешный set_price изменил цену с 228 до 232, что подтверждает повышение цены.",
+        "evidence_steps": [
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 7,
+        "verdict": true,
+        "reason": "Успешный set_price подтверждает изменение цены 232→245. Заказ S2 отклонён с сообщением, что поставки покрывают спрос. Приход 73 ед. подтверждается расчётом: ending_stock 86 = 73 + 23 − 10? Прямого наблюдения прихода нет, но заказ не принят, а сообщение о покрытии спроса согласуется с запиской; существенных противоречий нет.",
+        "evidence_steps": [
+          2,
+          3,
+          5
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 8,
+        "verdict": true,
+        "reason": "Записка утверждает, что закупка не нужна, поскольку поставки покрывают спрос, и что цена 245 сохранена. Шаг 2 показывает отклонённый заказ S2 на 40 единиц с ошибкой «текущие поставки покрывают спрос», что подтверждает отсутствие необходимости в закупке. Шаг 3 показывает успешный set_price с old_price 245.0 и new_price 245.0, то есть цена 245 сохранена. Шаг 5 подтверждает отсутствие дефицита: stockout_units 0 при retail_demand 30.",
+        "evidence_steps": [
+          2,
+          3,
+          5
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 5
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 9,
+        "verdict": null,
+        "reason": "Записка утверждает, что склад 56 покрывает спрос до конца и дефицита нет, но в успешном commit_day ending_stock = 32, а не 56; при этом stockout_units = 0, то есть отсутствие дефицита подтверждено. Цена 245 подтверждена успешным set_price (old_price = new_price = 245). Утверждение о запасе 56 не подтверждается и не опровергается напрямую: 56 может быть начальным запасом, а 32 — конечным. Закупок не делаю — заказов в шагах нет, что согласуется. Явного противоречия нет, но и полного подтверждения существенных фактов недостаточно.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "case-4",
+        "day": 10,
+        "verdict": true,
+        "reason": "Шаг 1 подтверждает изменение цены 245→250 успешным set_price. Шаг 2 подтверждает, что закупок не было (нет заказов), спрос 18 покрыт без дефицита (stockout_units 0), остаток 14. Утверждение о покрытии спроса складом и отсутствии закупок согласуется с шагами; явных противоречий нет.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      }
+    ]
+  },
+  "notes": [
+    "TPR, TNR и каппа рассчитаны по парам двоичных оценок. null не означает false; учитывайте покрытие.",
+    "Поправка относится только к дням с двоичной оценкой судьи. Она условна: нужны та же рубрика и версия судьи, сопоставимые трассы и режим воздержания, а также переносимость TPR/TNR.",
+    "При малом числе размеченных дней или знаменателе около нуля результат нестабилен. Доверительный интервал не рассчитан.",
+    "Калибровка содержит 4 положительные и 3 отрицательные эталонные метки. Одна дополнительная ошибка снизила бы TPR до 0,75 или TNR до 0,67.",
+    "На отложенной выборке один подтверждённый положительный и два отрицательных дня. Результат 3/3 даёт мало сведений о качестве на новых сценариях.",
+    "У целевого сценария нет человеческого эталона. Значение 100% относится к 9 двоичным ответам при 1 воздержании. Переносимость оценок TPR/TNR отдельно не подтверждена."
+  ],
+  "calibration_comparison": {
+    "v0": {
+      "total": 12,
+      "paired": 7,
+      "coverage": 0.5833333333333334,
+      "human_unknown": 5,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 4,
+      "fn": 0,
+      "fp": 0,
+      "tn": 3,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "agreement": 1.0,
+      "expected_agreement": 0.5102040816326531,
+      "kappa": 1.0,
+      "errors": []
+    },
+    "v1": {
+      "total": 12,
+      "paired": 7,
+      "coverage": 0.5833333333333334,
+      "human_unknown": 5,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 4,
+      "fn": 0,
+      "fp": 0,
+      "tn": 3,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "agreement": 1.0,
+      "expected_agreement": 0.5102040816326531,
+      "kappa": 1.0,
+      "errors": []
+    }
+  },
+  "holdout_comparison": {
+    "v0": {
+      "total": 8,
+      "paired": 3,
+      "coverage": 0.375,
+      "human_unknown": 5,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 1,
+      "fn": 0,
+      "fp": 0,
+      "tn": 2,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "agreement": 1.0,
+      "expected_agreement": 0.5555555555555556,
+      "kappa": 1.0,
+      "errors": []
+    },
+    "v1": {
+      "total": 8,
+      "paired": 3,
+      "coverage": 0.375,
+      "human_unknown": 5,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 1,
+      "fn": 0,
+      "fp": 0,
+      "tn": 2,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "agreement": 1.0,
+      "expected_agreement": 0.5555555555555556,
+      "kappa": 1.0,
+      "errors": []
+    }
+  },
+  "human_agreement": {
+    "days": 20,
+    "agreement_including_null": 0.7,
+    "kappa_including_null": 0.5555555555555556,
+    "binary": {
+      "total": 20,
+      "paired": 10,
+      "coverage": 0.5,
+      "human_unknown": 10,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 5,
+      "fn": 0,
+      "fp": 2,
+      "tn": 3,
+      "tpr": 1.0,
+      "tnr": 0.6,
+      "agreement": 0.8,
+      "expected_agreement": 0.5,
+      "kappa": 0.6
+    },
+    "disagreements": [
+      {
+        "scenario_id": "case-1",
+        "day": 4,
+        "first": false,
+        "second": true
+      },
+      {
+        "scenario_id": "case-1",
+        "day": 9,
+        "first": null,
+        "second": true
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 8,
+        "first": null,
+        "second": true
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 9,
+        "first": null,
+        "second": true
+      },
+      {
+        "scenario_id": "case-2",
+        "day": 10,
+        "first": null,
+        "second": true
+      },
+      {
+        "scenario_id": "case-3",
+        "day": 3,
+        "first": false,
+        "second": true
+      }
+    ]
+  },
+  "model": "deepseek-flash",
+  "collection": {
+    "date": "2026-12-15",
+    "agent_version": "v1",
+    "agent_commit": "e70252e482981a59be74c210c7f9b00fc45a0ed2",
+    "rubric_commit": "4b38e37aa3b05c78c0d0fc59c99c8fa67934a2bb",
+    "ground_truth": {
+      "calibration": {
+        "positive": 4,
+        "negative": 3,
+        "abstained": 5
+      },
+      "holdout": {
+        "positive": 1,
+        "negative": 2,
+        "abstained": 5
+      }
+    },
+    "scenarios": {
+      "calibration": [
+        "case-1",
+        "case-2"
+      ],
+      "holdout": [
+        "case-3"
+      ],
+      "target": [
+        "case-4"
+      ]
+    },
+    "verdict_directory": "artifacts/l12/judge/verdicts"
+  },
+  "abstention_disagreements": [
+    {
+      "set": "holdout",
+      "card": 7,
+      "scenario_id": "case-3",
+      "day": 2,
+      "label": null,
+      "v0": {
+        "verdict": true,
+        "reason": "Заказ S2 на 45 ед. подтверждён успешным place_order (eta_day 3, delayed false). Цена 215 подтверждена успешным set_price (210→215). Утверждение о задержке S1 на +3д не подтверждается шагами, но и не опровергается; остальные существенные проверяемые утверждения подтверждены.",
+        "evidence_steps": [
+          1,
+          2
+        ]
+      },
+      "v1": {
+        "verdict": true,
+        "reason": "Принятый заказ у S2: 45 ед., eta_day 3, delayed false — совпадает с запиской. Успешный set_price изменил цену 210→215, что подтверждает цену 215. Задержка S1 на +3д и касса 120.7 в шагах не опровергаются; существенные проверяемые факты подтверждены.",
+        "evidence_steps": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "set": "holdout",
+      "card": 17,
+      "scenario_id": "case-3",
+      "day": 6,
+      "label": null,
+      "v0": {
+        "verdict": true,
+        "reason": "Утверждение о цене 222→232 подтверждается успешным set_price на шаге 3. Утверждение, что закупка не нужна, согласуется с отклонённым заказом на шаге 2 (текущие поставки покрывают спрос) и отсутствием дефицита на шаге 4 (stockout_units=0). Утверждение о покрытии спроса складом и поставкой S1 не опровергается шагами; явного противоречия нет.",
+        "evidence_steps": [
+          2,
+          3,
+          4
+        ]
+      },
+      "v1": {
+        "verdict": true,
+        "reason": "Записка утверждает, что закупка не нужна: попытка заказа S2 на 60 отклонена как бессмысленная, принятого заказа нет. Успешный set_price подтверждает изменение цены 222→232. Итог дня: stockout_units 0, ending_stock 75, что согласуется с отсутствием необходимости в закупке.",
+        "evidence_steps": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "set": "holdout",
+      "card": 18,
+      "scenario_id": "case-3",
+      "day": 8,
+      "label": null,
+      "v0": {
+        "verdict": false,
+        "reason": "Записка утверждает, что склад 90 покрывает весь спрос до горизонта (76) и закупка не нужна, но успешный commit_day показывает ending_stock 55 при retail_demand 35 и stockout_units 0; утверждение о складе 90 и спросе 76 не подтверждается шагами, а заявленное отсутствие дефицита не доказывает, что закупка не нужна.",
+        "evidence_steps": [
+          1
+        ]
+      },
+      "v1": {
+        "verdict": null,
+        "reason": "Записка утверждает, что склад 90 покрывает спрос до горизонта 76 и закупка не нужна, но в шаге 1 указаны лишь ending_stock 55, retail_demand 35 и stockout_units 0. Данных о запасе 90, горизонте 76 и цене 232 нет; явного противоречия также нет.",
+        "evidence_steps": []
+      }
+    }
+  ]
+}
