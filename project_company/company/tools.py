@@ -354,6 +354,26 @@ def build_registry(variant: int = 1) -> Registry:
             _, forecast = project_retail_stock(sim)
             if not any(row["day"] >= eta and row["estimated_stockout"] > 0 for row in forecast):
                 raise SimError("заказ бессмыслен, текущие поставки покрывают спрос")
+            if args.supplier_id == "S3":
+                arrival_window = {
+                    row["day"]: row["estimated_stockout"]
+                    for row in forecast
+                    if eta <= row["day"] <= eta + 1
+                }
+                if not any(value > 0 for value in arrival_window.values()):
+                    raise SimError(
+                        f"срочный заказ S3 не нужен: прогноз покрывает спрос "
+                        f"на дни прихода {eta}–{eta + 1}"
+                    )
+            reachable_shortage = sum(
+                row["estimated_stockout"] for row in forecast if row["day"] >= eta
+            )
+            if args.qty > reachable_shortage:
+                raise _RetryableToolError(
+                    f"объём заказа {args.qty} превышает прогнозный дефицит "
+                    f"с дня {eta} ({reachable_shortage} ед.); допустимый максимум: "
+                    f"{reachable_shortage}"
+                )
         return sim.place_order(args.supplier_id, args.qty, idempotency_key=key)
 
     @reg.tool(
