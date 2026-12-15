@@ -1,0 +1,61 @@
+{
+  "ok": false,
+  "complete": false,
+  "root": ".",
+  "layers": {
+    "syntax": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Проверено файлов Python: 22",
+      "details": [
+        {
+          "files": 22
+        }
+      ],
+      "reasons": []
+    },
+    "pytest": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Код возврата pytest: 0",
+      "details": [
+        {
+          "command": [
+            "python",
+            "-m",
+            "pytest"
+          ],
+          "returncode": 0,
+          "stdout": ".................................................                        [100%]\n49 passed in 0.72s\n",
+          "stderr": ""
+        }
+      ],
+      "reasons": []
+    },
+    "test_integrity": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Проверено файлов тестов: 10",
+      "details": [
+        {
+          "base_ref": "c7d6abfa901861c613427a4070ab685d8fc403bf",
+          "changed_protected_tests": []
+        }
+      ],
+      "reasons": []
+    },
+    "eval_regression": {
+      "ok": false,
+      "skipped": true,
+      "summary": "Неполная проверка результатов",
+      "details": [],
+      "reasons": [
+        "Нужны обе версии dev/custom, baseline и JSON контрпримеров"
+      ]
+    }
+  },
+  "reasons": [
+    "eval_regression: Нужны обе версии dev/custom, baseline и JSON контрпримеров"
+  ],
+  "stage": "Локальная проверка ветки участника Б до сборки кандидата"
+}
