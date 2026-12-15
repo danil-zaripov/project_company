@@ -19,7 +19,7 @@
       "fix_after_review": "61ff98cfdcd226a33661eb519164e339bf884066"
     }
   },
-  "decision": "На доработку. Резервный кандидат прошёл офлайн-проверки. Сравнение живых серий выполняется.",
+  "decision": "На доработку. Полная серия v1 сохранена. Замеры v2 выполняются.",
   "judge_source": {
     "agent_version": "v1",
     "model": "deepseek-flash",
@@ -28,5 +28,9 @@
     "calibration": "artifacts/l12/judge/calibration/traces.jsonl",
     "holdout": "artifacts/l12/judge/holdout/traces.jsonl",
     "target": "artifacts/l12/judge/target/traces.jsonl"
+  },
+  "p3_series": {
+    "custom_v1": "artifacts/l13/v2_team_02_custom/before/v1",
+    "dev_v1": "artifacts/l11/v2_team_02_dev/v1"
   }
 }

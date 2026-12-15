@@ -1,0 +1,10 @@
+{
+  "agent_commit": "e70252e482981a59be74c210c7f9b00fc45a0ed2",
+  "cache": false,
+  "preserved_runs": [
+    1,
+    2
+  ],
+  "recovered_run": 3,
+  "reason": "DNS getaddrinfo failed after five retries in original third repeat"
+}
