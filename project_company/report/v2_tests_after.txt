@@ -1,0 +1,13 @@
+python -m pytest tests/test_v2_regressions.py -v
+Код возврата: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: project_company
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 4 items
+
+tests\test_v2_regressions.py ....                                        [100%]
+
+============================== 4 passed in 0.31s ==============================

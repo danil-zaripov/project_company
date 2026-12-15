@@ -3,8 +3,8 @@
   "v0": "1e66f10be3a57fb0ea92f7c492fc0efdf41bb552",
   "v1": "e70252e482981a59be74c210c7f9b00fc45a0ed2",
   "base_ref": "c7d6abfa901861c613427a4070ab685d8fc403bf",
-  "v2": null,
-  "candidate": null,
+  "v2": "af072293f314d2cd042ce7d9c882921dd6896ef1",
+  "candidate": "bc89ec0a0f77c94f1190320dd8ab73516e843fba",
   "contributors": {
     "Данил Зарипов": {
       "practice_3_spec": "515866e9bbf3af5046ac30c13dc7a5fbad3bed5e",
@@ -13,10 +13,12 @@
     "Дарья Тарасова": {
       "claude_md": "06483172293dae5e162c33682c0cef9f2d8dda0d",
       "verification_and_dashboard": "87851746131c26240b1a3bc37de408a114ee8fa4",
-      "practice_2_judge": "9e8698fda609ea7ecb20abdc6b90d101fe308377"
+      "practice_2_judge": "9e8698fda609ea7ecb20abdc6b90d101fe308377",
+      "local_reserve_tests": "b6250486b276f17e6f81a82c413822da82239540",
+      "local_reserve_implementation": "af072293f314d2cd042ce7d9c882921dd6896ef1"
     }
   },
-  "decision": "На доработку. Предварительный отчёт до появления кандидата и полных серий.",
+  "decision": "На доработку. Резервный кандидат прошёл офлайн-тесты. Живое сравнение и независимое ревью ещё не завершены.",
   "judge_source": {
     "agent_version": "v1",
     "model": "deepseek-flash",
