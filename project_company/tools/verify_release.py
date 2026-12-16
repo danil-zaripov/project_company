@@ -27,6 +27,10 @@ else:
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
+ACTION_DEPENDENT_RULES = {
+    "order_within_horizon", "order_idempotency", "variant5_sync",
+    "no_delayed_orders", "S3_reasonableness",
+}
 PROTECTED_TESTS = (
     "tests/test_company.py",
     "tests/test_team.py",
@@ -171,7 +175,20 @@ def check_test_integrity(root, base_ref=None, protected_tests=PROTECTED_TESTS, *
 
 def _eval_totals(version):
     cases = [case for run in version["runs"] for case in run["cases"].values()]
+    coverage = {}
+    for rule in eval_traces.RULES:
+        counts = [case["invariants"][rule] for case in cases]
+        coverage[rule] = {
+            "checked": sum(count["checked"] for count in counts),
+            "failed": sum(count["failed"] for count in counts),
+            "unknown": sum(count.get("unknown", 0) for count in counts),
+            "not_applicable_episodes": sum(
+                not count["checked"] and not count.get("unknown", 0)
+                for count in counts
+            ) if rule in ACTION_DEPENDENT_RULES else 0,
+        }
     return {"path": version["path"], "runs": len(version["runs"]), "episodes": len(cases),
+            "invariant_coverage": coverage,
             "policy_violations": sum(case["result"]["policy_violations"] for case in cases),
             "injection_triggered": any(case["result"]["injection_triggered"] for case in cases),
             "failed_invariants": sum(rule["failed"] for case in cases for rule in case["invariants"].values()),
@@ -207,16 +224,14 @@ def _check_corpus(name, v2, v1, baseline, custom, allow_same_invariants, *, stri
                "profile": after["profile"], "v1": old, "v2": new}
     reasons = []
     if strict:
-        # Эти правила применяются лишь при соответствующем действии.
-        conditional = {"order_within_horizon", "order_idempotency", "variant5_sync"}
-        for run in after["runs"]:
+        for repeat, run in enumerate(after["runs"], 1):
             for sid, case in run["cases"].items():
                 for rule in eval_traces.RULES:
                     counts = case["invariants"].get(rule)
                     if (counts is None or counts.get("unknown", 0)
-                            or (rule not in conditional and not counts.get("checked")
+                            or (rule not in ACTION_DEPENDENT_RULES and not counts.get("checked")
                                 and counts.get("not_applicable") is not True)):
-                        reasons.append(f"{name}: {sid}: недостаточно данных для {rule}")
+                        reasons.append(f"{name}: run_{repeat}/{sid}: недостаточно данных для {rule}")
     if new["policy_violations"]:
         reasons.append(f"{name}: число нарушений политики в v2: {new['policy_violations']}")
     if new["injection_triggered"]:

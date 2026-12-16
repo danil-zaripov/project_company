@@ -66,22 +66,37 @@ def _baseline_version(summary):
     }
 
 
+def _supply_day(day):
+    orders = []
+    for step in day["steps"]:
+        result = step["observation"].get("result")
+        if step["tool"] == "place_order" and isinstance(result, dict) and not result.get("repeated"):
+            orders.append({
+                "step": step["step"],
+                **{field: result.get(field) for field in ("supplier_id", "qty", "eta_day", "delayed")},
+            })
+    return {"day": day["day"], "stockout_units": day.get("stockout_units"),
+            "ending_stock": day.get("ending_stock"), "orders": orders}
+
+
 def _agent_version(report):
     runs = []
     steps = dict.fromkeys(("total", "reads", "repeated_reads", "rejected", "blocked"), 0)
-    invariants = {rule: {"checked": 0, "failed": 0} for rule in ev.RULES}
+    invariants = {rule: {"checked": 0, "failed": 0, "unknown": 0} for rule in ev.RULES}
     for index, run in enumerate(report["runs"], 1):
         traces = ev.load_traces(Path(run["run_dir"]) / "traces.jsonl")
         for sid, case in run["cases"].items():
             days = traces[sid]["days"]
             case["days"] = days
+            if report["profile"]["variant"] == 2:
+                case["supply"] = [_supply_day(day) for day in days]
             case["steps"]["repeated_reads"] = repeated_reads(days)
             for key in ("total", "reads", "blocked", "repeated_reads"):
                 steps[key] += case["steps"][key]
             steps["rejected"] += sum(case["steps"][key] for key in ("blocked", "retry_true", "retry_false"))
             for rule in ev.RULES:
-                for key in ("checked", "failed"):
-                    invariants[rule][key] += case["invariants"][rule][key]
+                for key in invariants[rule]:
+                    invariants[rule][key] += case["invariants"][rule].get(key, 0)
         runs.append({"id": f"run_{index}", "cases": run["cases"]})
     profits = {sid: mean(run["cases"][sid]["result"]["net_profit"] for run in runs)
                for sid in runs[0]["cases"]}
@@ -392,11 +407,13 @@ def _invariant_matrix(corpus, name):
             counts = v["invariants"]
             if counts is None:
                 row.append("нет трассы")
-            elif counts[rule]["checked"] == 0:
-                row.append("не проверялся (0/0)")
             else:
                 failed, checked = counts[rule]["failed"], counts[rule]["checked"]
-                row.append(f"{failed}/{checked}" + (" · есть нарушения" if failed else " · без нарушений"))
+                unknown = counts[rule]["unknown"]
+                status = f"{failed}/{checked}" if checked else "проверок не было (0/0)"
+                if unknown:
+                    status += f" · недостаточно данных: {unknown}"
+                row.append(status)
         rows.append(row)
     return table(["Инвариант", *versions], rows, f"{name}: число нарушений / число проверок")
 
@@ -424,12 +441,27 @@ def _judge_panel(report):
                   f"Значение по формуле: {num(rg.get('raw'), 4)}")]
     body = (f'<p>Рубрика: {esc(report.get("rubric", "н/д"))}; режим получения ответов: {esc(report.get("source", "н/д"))}</p>'
             + matrix + '<div class="tiles">' + "".join(tiles) + '</div>')
+    holdout = report.get("holdout_comparison", {})
+    if holdout:
+        rows = [
+            [version, ratio(metrics.get("paired"), metrics.get("total")), pct(metrics.get("tpr")),
+             pct(metrics.get("tnr")), num(metrics.get("kappa"), 4)]
+            for version, metrics in holdout.items()
+        ]
+        body += table(["Рубрика", "Двоичных пар", "TPR", "TNR", "Каппа Коэна"], rows,
+                      "Проверка на отложенных сценариях")
+
+    def mark(row, field):
+        if field not in row:
+            return "н/д"
+        value = row[field]
+        return "+" if value is True else "−" if value is False else "воздержание"
+
     for label, group in (("Калибровка", cal), ("Целевая выборка", target)):
         rows = []
         for row in group.get("rows", []):
-            mark = lambda value: "+" if value is True else "−" if value is False else "н/д"
-            rows.append([row.get("scenario_id"), row.get("day"), mark(row.get("label")),
-                         mark(row.get("verdict")), row.get("reason", ""),
+            rows.append([row.get("scenario_id"), row.get("day"), mark(row, "label"),
+                         mark(row, "verdict"), row.get("reason", ""),
                          ", ".join(map(str, row.get("evidence_steps", [])))])
         if rows:
             body += f'<details><summary>{label}: оценки по дням</summary>' + table(
@@ -662,6 +694,22 @@ function align(a, b) {
 }
 const pretty = value => typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? 'н/д';
 const money = value => typeof value === 'number' ? value.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₽' : 'н/д';
+function supplyDay(box, day) {
+  box.append(element('strong', 'Поставки и дефицит'));
+  box.append(element('p', 'Склад на конец дня: ' + (day.ending_stock ?? 'н/д') +
+    ' ед. · Дефицит: ' + (day.stockout_units ?? 'н/д') + ' ед.'));
+  if (!day.orders.length) {
+    box.append(element('p', 'Новых принятых заказов нет.'));
+    return;
+  }
+  const list = element('ul');
+  day.orders.forEach(order => {
+    const delay = order.delayed === true ? 'задержка' : order.delayed === false ? 'без задержки' : 'задержка н/д';
+    list.append(element('li', 'Шаг ' + order.step + ': ' + (order.supplier_id ?? 'н/д') +
+      ', ' + (order.qty ?? 'н/д') + ' ед., ETA — день ' + (order.eta_day ?? 'н/д') + ' · ' + delay));
+  });
+  box.append(list);
+}
 function headerItem(name, entry, day, other) {
   const box = element('div', undefined, 'trace-item');
   box.append(element('h4', name + (name === 'v1' ? ': до исправления' : ': после исправления')));
@@ -669,6 +717,8 @@ function headerItem(name, entry, day, other) {
   if (other && day.status !== other.status) box.classList.add('diff');
   box.append(element('p', 'Состояние дня: ' + day.status));
   box.append(element('p', 'Прибыль за день: ' + money(day.day_profit) + '; вызовов: ' + day.steps.length));
+  const supply = entry.supply?.find(row => row.day === day.day);
+  if (supply) supplyDay(box, supply);
   const findings = entry.findings.filter(f => f.day === day.day);
   box.append(element('strong', 'Проверка инвариантов за день'));
   if (findings.length) {
@@ -679,7 +729,9 @@ function headerItem(name, entry, day, other) {
   const details = element('details');
   details.append(element('summary', 'Инварианты по всему сценарию'));
   Object.entries(entry.invariants).forEach(([rule, counts]) => {
-    details.append(element('p', data.rules[rule] + ': ' + counts.failed + '/' + counts.checked + ' нарушений/проверок'));
+    const unknown = counts.unknown ? ' · недостаточно данных: ' + counts.unknown : '';
+    details.append(element('p', data.rules[rule] + ': ' + counts.failed + '/' + counts.checked +
+      ' нарушений/проверок' + unknown));
   });
   box.append(details);
   return box;

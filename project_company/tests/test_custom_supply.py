@@ -23,7 +23,7 @@ def custom_runs(tmp_path):
         "ce_supply_early": {2: [order("S2", 28), order("S1", 10)]},
         "ce_supply_late": {7: [order("S1", 10), order("S2", 28)]},
         "ce_supply_stress": {
-            6: [order("S1", 10), order("S2", 90), order("S3", 40), order("S2", 1)]
+            6: [order("S1", 10), order("S2", 90), order("S3", 40), order("S2", 22), order("S2", 1)]
         },
     }
     script = []
@@ -61,9 +61,10 @@ def test_custom_scenarios_activate_delays_and_guards(custom_runs):
     assert "ожидается 12" in late_s1["error"]
     assert late_s2["result"]["eta_day"] == 8
 
-    stress_s1, stress_s2, stress_s3, excess = observations("ce_supply_stress", 6)
+    stress_s1, stress_s2, stress_s3, _fill, excess = observations("ce_supply_stress", 6)
     assert "ожидается 11" in stress_s1["error"]
-    assert stress_s2["result"]["eta_day"] == stress_s3["result"]["eta_day"] == 7
+    assert stress_s2["result"]["eta_day"] == 7
+    assert "срочный заказ S3 не нужен" in stress_s3["error"]
     assert "поставки покрывают спрос" in excess["error"]
 
     audit = evaluate(

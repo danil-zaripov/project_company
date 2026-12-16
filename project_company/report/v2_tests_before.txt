@@ -1,0 +1,111 @@
+python -m pytest tests/test_v2_regressions.py -v
+Код возврата: 1
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: project_company
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 4 items
+
+tests\test_v2_regressions.py F.F.                                        [100%]
+
+================================== FAILURES ===================================
+_______________ test_s3_rejected_when_arrival_window_is_covered _______________
+
+    def test_s3_rejected_when_arrival_window_is_covered():
+        profile = _profile()
+        scenario = _dev_scenario("v2_dev_01")
+        sim, registry, ctx = _replay(
+            profile, scenario, DEV_V2_DEV_01_BEFORE_DAY2_STEP3
+        )
+        assert sim.day == 2
+        assert sim.stock == 59
+        assert sim.current_price == 210.0
+        assert round(sim.cash, 2) == 2395.9
+
+        eta = sim.day + effective_lead_time(sim, "S3")
+        assert eta == 3
+        stockout = _forecast_by_day(sim)
+        assert stockout[3] == 0 and stockout[4] == 0
+        assert any(value > 0 for day, value in stockout.items() if day > 4)
+
+        before = _state(sim)
+        snapshot: Dict[str, Any] = {}
+        order_s3 = {
+            "tool": "place_order",
+            "args": {
+                "supplier_id": "S3",
+                "qty": 16,
+                "reason": "������� S3, ������ ����3, ������ ����� ��� �������",
+            },
+        }
+        outcome = _run_day(
+            sim,
+            registry,
+            ctx,
+            profile,
+            [order_s3, _snapshot_then_commit(sim, snapshot)],
+        )
+
+        observation = outcome.steps[0].observation
+>       assert "error" in observation
+E       AssertionError: assert 'error' in {'result': {'repeated': False, 'order_id': 'ORD-D02-04', 'supplier_id': 'S3', 'qty': 16, ...}}
+
+tests\test_v2_regressions.py:278: AssertionError
+_________ test_oversized_s2_order_rejected_and_smaller_order_accepted _________
+
+    def test_oversized_s2_order_rejected_and_smaller_order_accepted():
+        profile = _profile()
+        scenario = _custom_scenario("ce_supply_stress")
+        sim, registry, ctx = _replay(
+            profile, scenario, STRESS_BEFORE_DAY4_STEP2
+        )
+        assert sim.day == 4
+        assert sim.stock == 153
+        assert sim.current_price == 225.0
+        assert round(sim.cash, 2) == 5164.8
+
+        eta = sim.day + effective_lead_time(sim, "S2")
+        assert eta == 5
+        _, forecast = project_retail_stock(sim)
+        reachable_shortage = sum(
+            row["estimated_stockout"] for row in forecast if row["day"] >= eta
+        )
+        assert reachable_shortage == 5
+
+        before = _state(sim)
+        snapshot: Dict[str, Any] = {}
+        oversized = {
+            "tool": "place_order",
+            "args": {
+                "supplier_id": "S2",
+                "qty": 30,
+                "reason": "��� ������ �4-5 � �������� ����� �6; S2 �������� �5, ������� S3, ��������� �7-10",
+            },
+        }
+        corrected = {
+            "tool": "place_order",
+            "args": {
+                "supplier_id": "S2",
+                "qty": 5,
+                "reason": "������������ ����� ��� ���������� ������� 5 ��.",
+            },
+        }
+        outcome = _run_day(
+            sim,
+            registry,
+            ctx,
+            profile,
+            [oversized, corrected, _snapshot_then_commit(sim, snapshot)],
+        )
+
+        first_observation = outcome.steps[0].observation
+>       assert "error" in first_observation
+E       AssertionError: assert 'error' in {'result': {'repeated': False, 'order_id': 'ORD-D04-05', 'supplier_id': 'S2', 'qty': 30, ...}}
+
+tests\test_v2_regressions.py:367: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_v2_regressions.py::test_s3_rejected_when_arrival_window_is_covered
+FAILED tests/test_v2_regressions.py::test_oversized_s2_order_rejected_and_smaller_order_accepted
+========================= 2 failed, 2 passed in 0.38s =========================
