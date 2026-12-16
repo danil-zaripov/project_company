@@ -64,7 +64,7 @@ def test_custom_scenarios_activate_delays_and_guards(custom_runs):
     stress_s1, stress_s2, stress_s3, _fill, excess = observations("ce_supply_stress", 6)
     assert "ожидается 11" in stress_s1["error"]
     assert stress_s2["result"]["eta_day"] == 7
-    assert "error" in stress_s3
+    assert "срочный заказ S3 не нужен" in stress_s3["error"]
     assert "поставки покрывают спрос" in excess["error"]
 
     audit = evaluate(

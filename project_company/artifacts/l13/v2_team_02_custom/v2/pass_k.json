@@ -1,0 +1,67 @@
+{
+  "k": 3,
+  "scenarios_total": 3,
+  "pass_k_count": 3,
+  "pass_k_rate": 1.0,
+  "pass_at_k_count": 3,
+  "pass_at_k_rate": 1.0,
+  "run_mean_profits": [
+    27784.12,
+    26497.18,
+    27148.4
+  ],
+  "overall_mean_profit": 27143.23,
+  "min_run_mean_profit": 26497.18,
+  "max_run_mean_profit": 27784.12,
+  "baseline_mean_profit": 0.0,
+  "per_scenario": [
+    {
+      "scenario_id": "ce_supply_early",
+      "baseline_profit": 0.0,
+      "profits": [
+        27819.75,
+        26221.8,
+        26456.65
+      ],
+      "mean_profit": 26832.73,
+      "min_profit": 26221.8,
+      "max_profit": 27819.75,
+      "passed_runs": 3,
+      "total_runs": 3,
+      "pass_all": true,
+      "pass_any": true
+    },
+    {
+      "scenario_id": "ce_supply_late",
+      "baseline_profit": 0.0,
+      "profits": [
+        27908.35,
+        26702.7,
+        28010.8
+      ],
+      "mean_profit": 27540.62,
+      "min_profit": 26702.7,
+      "max_profit": 28010.8,
+      "passed_runs": 3,
+      "total_runs": 3,
+      "pass_all": true,
+      "pass_any": true
+    },
+    {
+      "scenario_id": "ce_supply_stress",
+      "baseline_profit": 0.0,
+      "profits": [
+        27624.25,
+        26567.05,
+        26977.75
+      ],
+      "mean_profit": 27056.35,
+      "min_profit": 26567.05,
+      "max_profit": 27624.25,
+      "passed_runs": 3,
+      "total_runs": 3,
+      "pass_all": true,
+      "pass_any": true
+    }
+  ]
+}
