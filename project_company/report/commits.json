@@ -4,21 +4,26 @@
   "v1": "e70252e482981a59be74c210c7f9b00fc45a0ed2",
   "base_ref": "c7d6abfa901861c613427a4070ab685d8fc403bf",
   "v2": "5420fe606f1aca2ae5ef4973d048306a80375898",
-  "candidate": "43a19aa8a468e273289358177f3cbd6a71f90cfa",
+  "candidate": "9399eac736d3ba1735382d6e0d3449f57825d893",
   "contributors": {
     "Данил Зарипов": {
       "practice_3_spec": "515866e9bbf3af5046ac30c13dc7a5fbad3bed5e",
       "practice_2_traces_and_audit": "c7d6abfa901861c613427a4070ab685d8fc403bf",
       "regression_tests": "90423dd",
-      "v2_implementation": "5420fe606f1aca2ae5ef4973d048306a80375898"
+      "v2_implementation": "5420fe606f1aca2ae5ef4973d048306a80375898",
+      "agentic_review": "2e054cf1b7125a6e6d60adfb4458a35c06932294",
+      "v2_dev": "cb1e2b35526250905b3a047a8d6344cf8407bc92",
+      "v2_custom": "d3dc56ae52ee1dc1d4e302e176b929af9cc1a8ab",
+      "raw_verification": "41036bf12e94d4d3d1c91e0d182fcc63d4ded21b"
     },
     "Дарья Тарасова": {
       "claude_md": "06483172293dae5e162c33682c0cef9f2d8dda0d",
       "verification_and_dashboard": "87851746131c26240b1a3bc37de408a114ee8fa4",
-      "practice_2_judge": "9e8698fda609ea7ecb20abdc6b90d101fe308377"
+      "practice_2_judge": "9e8698fda609ea7ecb20abdc6b90d101fe308377",
+      "candidate_integration_and_review": "9399eac736d3ba1735382d6e0d3449f57825d893"
     }
   },
-  "decision": "На доработку. Локальные проверки пройдены, замеры v2 ещё не переданы.",
+  "decision": "На доработку",
   "judge_source": {
     "agent_version": "v1",
     "model": "deepseek-flash",
@@ -29,9 +34,9 @@
     "target": "artifacts/l12/judge/target/traces.jsonl"
   },
   "p3_series": {
-    "dev_v1": "artifacts/l11/v2_team_02_dev/v1",
-    "custom_v1": "artifacts/l12/v2_team_02_custom/v1",
-    "dev_v2": null,
-    "custom_v2": null
+    "dev_v1": "artifacts/l13/v2_team_02_dev/v1",
+    "dev_v2": "artifacts/l13/v2_team_02_dev/v2",
+    "custom_v1": "artifacts/l13/v2_team_02_custom/v1",
+    "custom_v2": "artifacts/l13/v2_team_02_custom/v2"
   }
 }
