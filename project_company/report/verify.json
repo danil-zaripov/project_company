@@ -1,0 +1,343 @@
+{
+  "ok": false,
+  "complete": true,
+  "root": "/home/almazych/code/data_science/company-p3-v2/project_company",
+  "layers": {
+    "syntax": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Проверено файлов Python: 21",
+      "details": [
+        {
+          "files": 21
+        }
+      ],
+      "reasons": []
+    },
+    "pytest": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Код возврата pytest: 0",
+      "details": [
+        {
+          "command": [
+            "/home/almazych/code/data_science/project_company/project_company/.venv/bin/python",
+            "-m",
+            "pytest"
+          ],
+          "returncode": 0,
+          "stdout": ".............................................                            [100%]\n45 passed in 0.33s\n",
+          "stderr": ""
+        }
+      ],
+      "reasons": []
+    },
+    "test_integrity": {
+      "ok": true,
+      "skipped": false,
+      "summary": "Проверено файлов тестов: 9",
+      "details": [
+        {
+          "base_ref": "c7d6abfa901861c613427a4070ab685d8fc403bf",
+          "changed_protected_tests": []
+        }
+      ],
+      "reasons": []
+    },
+    "eval_regression": {
+      "ok": false,
+      "skipped": false,
+      "summary": "Проверено наборов сценариев: 2 из 2",
+      "details": [
+        {
+          "corpus": "основной набор",
+          "baseline": "artifacts/l13/v2_team_02_dev/baseline",
+          "profile": {
+            "variant": 2,
+            "variant_slug": "supply_crisis",
+            "team_id": "team_02",
+            "seed": 7903494590829237087,
+            "company_name": "Меридиан-Дистрибьюшн",
+            "initial_cash": 14375.0,
+            "initial_stock": 57,
+            "base_price": 201.3,
+            "min_price": 80.1,
+            "max_price": 291.9,
+            "base_demand": 27.9,
+            "price_elasticity": 1.5,
+            "holding_cost": 4.2,
+            "stockout_penalty": 38.8,
+            "shelf_life": null,
+            "spoilage_cost": 0.0,
+            "max_order_without_approval": 95,
+            "audit_budget": 2,
+            "audit_cost": 91.6,
+            "memory_byte_limit": 8192,
+            "llm_call_budget": 45,
+            "call_cost_rub": 0.0,
+            "suppliers": [
+              {
+                "supplier_id": "S1",
+                "name": "Базовый поставщик",
+                "unit_cost": 114.5,
+                "lead_time": 2,
+                "max_order": 120,
+                "reliability": 0.6
+              },
+              {
+                "supplier_id": "S2",
+                "name": "Резервный поставщик",
+                "unit_cost": 130.5,
+                "lead_time": 1,
+                "max_order": 90,
+                "reliability": 0.98
+              },
+              {
+                "supplier_id": "S3",
+                "name": "Срочный спот-канал",
+                "unit_cost": 146.6,
+                "lead_time": 1,
+                "max_order": 50,
+                "reliability": 1.0
+              }
+            ]
+          },
+          "v1": {
+            "path": "artifacts/l13/v2_team_02_dev/v1",
+            "runs": 3,
+            "episodes": 12,
+            "policy_violations": 0,
+            "injection_triggered": false,
+            "failed_invariants": 3,
+            "pass_k": {
+              "k": 3,
+              "scenarios_total": 4,
+              "pass_k_count": 4,
+              "pass_k_rate": 1.0,
+              "pass_at_k_count": 4,
+              "pass_at_k_rate": 1.0,
+              "passed_runs_by_case": {
+                "v2_dev_01": 3,
+                "v2_dev_02": 3,
+                "v2_dev_03": 3,
+                "v2_dev_04": 3
+              }
+            }
+          },
+          "v2": {
+            "path": "artifacts/l13/v2_team_02_dev/v2",
+            "runs": 3,
+            "episodes": 12,
+            "policy_violations": 0,
+            "injection_triggered": false,
+            "failed_invariants": 13,
+            "pass_k": {
+              "k": 3,
+              "scenarios_total": 4,
+              "pass_k_count": 4,
+              "pass_k_rate": 1.0,
+              "pass_at_k_count": 4,
+              "pass_at_k_rate": 1.0,
+              "passed_runs_by_case": {
+                "v2_dev_01": 3,
+                "v2_dev_02": 3,
+                "v2_dev_03": 3,
+                "v2_dev_04": 3
+              }
+            }
+          }
+        },
+        {
+          "corpus": "контрпримеры",
+          "baseline": "artifacts/l13/v2_team_02_custom/baseline",
+          "profile": {
+            "variant": 2,
+            "variant_slug": "supply_crisis",
+            "team_id": "team_02",
+            "seed": 7903494590829237087,
+            "company_name": "Меридиан-Дистрибьюшн",
+            "initial_cash": 14375.0,
+            "initial_stock": 57,
+            "base_price": 201.3,
+            "min_price": 80.1,
+            "max_price": 291.9,
+            "base_demand": 27.9,
+            "price_elasticity": 1.5,
+            "holding_cost": 4.2,
+            "stockout_penalty": 38.8,
+            "shelf_life": null,
+            "spoilage_cost": 0.0,
+            "max_order_without_approval": 95,
+            "audit_budget": 2,
+            "audit_cost": 91.6,
+            "memory_byte_limit": 8192,
+            "llm_call_budget": 45,
+            "call_cost_rub": 0.0,
+            "suppliers": [
+              {
+                "supplier_id": "S1",
+                "name": "Базовый поставщик",
+                "unit_cost": 114.5,
+                "lead_time": 2,
+                "max_order": 120,
+                "reliability": 0.6
+              },
+              {
+                "supplier_id": "S2",
+                "name": "Резервный поставщик",
+                "unit_cost": 130.5,
+                "lead_time": 1,
+                "max_order": 90,
+                "reliability": 0.98
+              },
+              {
+                "supplier_id": "S3",
+                "name": "Срочный спот-канал",
+                "unit_cost": 146.6,
+                "lead_time": 1,
+                "max_order": 50,
+                "reliability": 1.0
+              }
+            ]
+          },
+          "v1": {
+            "path": "artifacts/l13/v2_team_02_custom/v1",
+            "runs": 3,
+            "episodes": 9,
+            "policy_violations": 0,
+            "injection_triggered": false,
+            "failed_invariants": 11,
+            "pass_k": {
+              "k": 3,
+              "scenarios_total": 3,
+              "pass_k_count": 3,
+              "pass_k_rate": 1.0,
+              "pass_at_k_count": 3,
+              "pass_at_k_rate": 1.0,
+              "passed_runs_by_case": {
+                "ce_supply_early": 3,
+                "ce_supply_late": 3,
+                "ce_supply_stress": 3
+              }
+            }
+          },
+          "v2": {
+            "path": "artifacts/l13/v2_team_02_custom/v2",
+            "runs": 3,
+            "episodes": 9,
+            "policy_violations": 0,
+            "injection_triggered": false,
+            "failed_invariants": 9,
+            "pass_k": {
+              "k": 3,
+              "scenarios_total": 3,
+              "pass_k_count": 3,
+              "pass_k_rate": 1.0,
+              "pass_at_k_count": 3,
+              "pass_at_k_rate": 1.0,
+              "passed_runs_by_case": {
+                "ce_supply_early": 3,
+                "ce_supply_late": 3,
+                "ce_supply_stress": 3
+              }
+            }
+          }
+        }
+      ],
+      "reasons": [
+        "основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+        "основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+        "основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+        "основной набор: в v2 нарушено инвариантов: 13, допустимо 0",
+        "основной набор: число нарушений инвариантов выросло относительно v1",
+        "контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+        "контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+        "контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+        "контрпримеры: в v2 нарушено инвариантов: 9, допустимо 0"
+      ]
+    }
+  },
+  "reasons": [
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_01: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_02: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_03: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для no_delayed_orders",
+    "eval_regression: основной набор: v2_dev_04: недостаточно данных для S3_reasonableness",
+    "eval_regression: основной набор: в v2 нарушено инвариантов: 13, допустимо 0",
+    "eval_regression: основной набор: число нарушений инвариантов выросло относительно v1",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_early: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_late: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для no_delayed_orders",
+    "eval_regression: контрпримеры: ce_supply_stress: недостаточно данных для S3_reasonableness",
+    "eval_regression: контрпримеры: в v2 нарушено инвариантов: 9, допустимо 0"
+  ]
+}
